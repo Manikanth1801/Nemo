@@ -35,7 +35,7 @@ from ..redact import error_text, redact
 from ..tasks import TaskStore
 from ..tasks.routines import Recording
 from ..elements import ElementStore
-from ..types import Frame
+from ..types import DisplayGeometry, Frame
 from .dispatch import DryRunOnly, MissingKey, SessionBrain, WireGate, WireSink, scripted
 from . import routines
 
@@ -504,6 +504,29 @@ class Session:
             ),
             seq=seq,
         )
+
+    def geometry(self, frame):
+        """Where `frame` sits on the client's desktop: its own geometry, the
+        region a cropped (Private mode) frame shows, or its display from
+        session.create. None when the client never said; the Windows gate
+        then checks no point and asks (dispatch.WireGate). Not stored on the
+        ring's frames: the planner prompt reads frame.display."""
+        if frame.display is not None:
+            return frame.display
+        display = frame.meta.get("display", self.display)
+        region = frame.meta.get("region")
+        if isinstance(region, list) and len(region) == 4:
+            box = region
+        else:
+            d = self.displays.get(display)
+            try:
+                box = [d["origin"][0], d["origin"][1], d["width_pt"], d["height_pt"]]
+            except (KeyError, IndexError, TypeError):
+                return None
+        if not all(type(v) in (int, float) and math.isfinite(v) for v in box) or box[2] <= 0 or box[3] <= 0:
+            return None
+        x, y, w, h = (float(v) for v in box)
+        return DisplayGeometry(display if type(display) is int else 0, x, y, w, h, 1.0)
 
     def guard_tripped(self):
         return self.frame_guard is not None and bool(self.frame_guard.tripped)

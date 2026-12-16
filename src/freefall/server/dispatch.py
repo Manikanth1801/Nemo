@@ -2,12 +2,14 @@
 
 import base64
 import math
+import sys
 import uuid
 from contextlib import suppress
+from dataclasses import replace
 from io import BytesIO
 
 from PIL import Image
-from .. import draw
+from .. import draw, platforms
 from ..act.quartz import DryRunBackend
 from ..act.executor import Executor, ExecResult
 from ..brain.loop import STOPPED_BEFORE_SEND, Brain
@@ -109,6 +111,26 @@ class WireGate(SafetyGate):
         )
 
         self.held = session.held
+        # A client only talks to a brain on its own machine, so on a Windows
+        # brain this desktop is the client's: name and owner-check what each
+        # pointer line lands on, as the CLI's gate does (safety/gate_win.py).
+        # local_platform is what tests pin; sys.platform keeps a Mac or Linux
+        # runner pinned to Windows away from the Win32 calls.
+        self.windows = None
+        if sys.platform == "win32" and platforms.local_platform() == "windows":
+            from ..capture.exclude_win import excluded_names
+            from ..safety.gate_win import WindowsTargets
+
+            self.windows = WindowsTargets(excluded_names(getattr(cfg, "exclude_bundle_ids", None)))
+
+    async def assess(self, cmd, frame=None, context="", under="", **kw):
+        async def base(found):
+            return await SafetyGate.assess(self, cmd, frame, context, under=found, **kw)
+
+        if self.windows is None:
+            return await base(under)
+        placed = None if frame is None else replace(frame, display=self.s.geometry(frame))
+        return await self.windows.assess(cmd, placed, under, base)
 
     def reported_held(self) -> set[str]:
         """Keys the client says are down (client.state `held`), named as the

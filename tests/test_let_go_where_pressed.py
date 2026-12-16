@@ -15,6 +15,8 @@ import json
 
 from freefall.providers.fake import FakeProvider
 
+from brain_host import as_brain_host
+
 from test_elements import client, payload
 from test_gate_round3 import DELETE, LOW, REPORT
 from test_server import send
@@ -50,6 +52,7 @@ async def _drive(ws, ran, until, ack):
 
 
 async def act(monkeypatch, lines, ack=lambda line, ran: True):
+    as_brain_host(monkeypatch, "macos")  # a Windows brain asks before `hold mouse`
     monkeypatch.setenv("FREEFALL_FAKE_ANSWERS", json.dumps({"risk": LOW, "step_done": 1.0}))
     ran = []
     async with client(decider="fake") as (ws, s):
@@ -85,6 +88,7 @@ def test_a_stalled_move_back_is_followed_by_the_release(monkeypatch):
 
 
 def test_a_stopped_task_with_a_stalled_move_back_still_sends_the_release(monkeypatch):
+    as_brain_host(monkeypatch, "macos")
     fast_let_go(monkeypatch)
     monkeypatch.setenv("FREEFALL_FAKE_ANSWERS", json.dumps({"risk": LOW, "step_done": 0.0}))
     planner = FakeProvider(script=["\n".join(DRAG) + "\nwait 5000\n"])

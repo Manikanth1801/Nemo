@@ -74,6 +74,7 @@ def _key_vendor(spec: str) -> str | None:
         "openai-compatible",
         "whisper-local",
         "chatgpt",
+        "claude-code",
         "codex",
         "parakeet",
         "canary",
@@ -799,13 +800,19 @@ async def _run_async(args, cfg: Config) -> int:
     )
     capturer.start()
 
+    confirm, focus = terminal_confirm, None
+    if live and sys.platform == "win32":
+        from .act.focus_win import FocusReturn
+
+        focus = FocusReturn(excluded, out)
+        confirm = focus.wrap(terminal_confirm)
     gate = gate_class(
         decider,
         **gate_extra,
         threshold=cfg.risk_threshold,
         timeout_s=cfg.risk_timeout_s,
         mode=cfg.risk_check,
-        confirm=terminal_confirm,
+        confirm=confirm,
         live=live,
         confirmations=cfg.confirmations and not getattr(args, "no_confirm", False),
         fast_path=cfg.risk_fast_path,
@@ -898,6 +905,10 @@ async def _run_async(args, cfg: Config) -> int:
             return 2
         # The database outlives this process. A new request owns its notes,
         # even if a previous command left an unfinished task active.
+        if focus and not await focus.before_run():
+            tasks.close()
+            tele.close()
+            return 2
         request = tasks.add(task_text, activate=True)
         brain.note_task_id = request.id
         out(f"task: {task_text}")

@@ -12,6 +12,7 @@ from ctypes import wintypes
 
 from .._win32 import OUR_TAG, ensure_dpi_aware
 from ..capture import exclude_win
+from . import focus_win
 from .events import OSEvent
 
 INPUT_MOUSE = 0
@@ -232,20 +233,40 @@ class WindowsBackend:
         plan runs. Releases always go through."""
         if self.excluded is None:
             return
+        point = None
         if e.kind in {"key_down", "unicode"}:
             exe = exclude_win.foreground_exe()
         elif e.kind in {"mouse_down", "scroll"}:
             if e.x is not None and e.y is not None:
                 x, y = e.x, e.y
             else:
-                point = wintypes.POINT()
-                self._user32.GetCursorPos(ctypes.byref(point))
-                x, y = point.x, point.y
+                cursor = wintypes.POINT()
+                self._user32.GetCursorPos(ctypes.byref(cursor))
+                x, y = cursor.x, cursor.y
+            point = (x, y)
             exe = exclude_win.exe_at_point(x, y)
         else:
             return
         if exclude_win.is_excluded(exe, self.excluded):
             raise ExcludedTarget(f"refused: the input would go to {exe or 'an unknown app'}, which is excluded")
+        if self._target_elevated(point) and not self._self_elevated():
+            raise ExcludedTarget(
+                f"refused: {exe} is running as administrator and Freefall is not, so Windows would silently "
+                "drop the input (UIPI). Use an instance of the app that is not elevated"
+            )
+
+    def _target_elevated(self, point: tuple[float, float] | None) -> bool:
+        user32 = exclude_win._libs()[0]
+        if point is None:
+            hwnd = user32.GetForegroundWindow()
+        else:
+            hwnd = user32.WindowFromPoint(wintypes.POINT(int(point[0]), int(point[1])))
+            hwnd = hwnd and user32.GetAncestor(hwnd, exclude_win.GA_ROOT)
+        pid = exclude_win._pid_of(hwnd) if hwnd else 0
+        return bool(pid) and focus_win.is_elevated(pid)
+
+    def _self_elevated(self) -> bool:
+        return focus_win.is_elevated(None)
 
     def post(self, e: OSEvent) -> None:
         self._refuse_excluded(e)

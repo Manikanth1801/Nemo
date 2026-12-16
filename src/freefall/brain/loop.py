@@ -304,6 +304,7 @@ class Brain:
         self._answering = False
         self._asked_t = float("inf")
         self._answered_t = float("-inf")
+        self._confirm_wait_s = 0.0  # time spent in confirmations, not counted against max_seconds
         # User takeovers that were not ignored: the CLI stops a type line
         # when this changes while it types (Executor.user_event_count).
         self.takeovers = 0
@@ -866,9 +867,11 @@ class Brain:
         async def answered(c: Command, v: Verdict) -> bool:
             self._answering = True
             self._asked_t = time.monotonic()
+            asked = self.clock.now()
             try:
                 return await confirm(c, v)
             finally:
+                self._confirm_wait_s += self.clock.now() - asked
                 self._answering = False
                 self._answered_t = time.monotonic()
 
@@ -1753,6 +1756,7 @@ class Brain:
     async def _run(self, task: str) -> RunResult:
         self.task = task
         start = self.clock.now()
+        self._confirm_wait_s = 0.0
         if self.tasks.active() is None:
             if self.note_task_id is None:
                 self.tasks.add(task, activate=True)
@@ -1771,7 +1775,7 @@ class Brain:
                 result.status = "stopped"
                 result.summary = self.killswitch.reason or "stopped"
                 break
-            if self.clock.now() - start > self.cfg.max_seconds:
+            if self.clock.now() - start - self._confirm_wait_s > self.cfg.max_seconds:
                 result.status = "timeout"
                 break
             if self.interrupted.is_set():

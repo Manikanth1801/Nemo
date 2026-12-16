@@ -1,10 +1,11 @@
-"""Freefall in the Windows notification area, with two global hotkeys.
+"""Freefall in the Windows notification area, with three global hotkeys.
 
 Ctrl+Alt+F      type a request
 Ctrl+Alt+V      hold to talk, let go to send
+Ctrl+Alt+L      realtime voice conversation (Gemini Live), Esc twice to end
 
-It only starts `freefall run` in a console window, so dry-run stays the default
-and the safety gate, the "type live" prompt and Esc twice are the CLI's own.
+It only starts `freefall run` or `freefall.live_win` in a console window, so dry-run
+stays the default and the safety gate, the "type live" prompt and Esc twice are theirs.
 
     python -m freefall.tray_win
 """
@@ -24,20 +25,56 @@ from pathlib import Path
 MOD_ALT, MOD_CONTROL, MOD_NOREPEAT = 0x0001, 0x0002, 0x4000
 WM_HOTKEY = 0x0312
 VK_TALK = ord("V")
-HOTKEY_TYPE, HOTKEY_TALK = 1, 2
+HOTKEY_TYPE, HOTKEY_TALK, HOTKEY_LIVE = 1, 2, 3
 HOTKEYS = {
+    HOTKEY_LIVE: (MOD_CONTROL | MOD_ALT | MOD_NOREPEAT, ord("L"), "Ctrl+Alt+L"),
     HOTKEY_TYPE: (MOD_CONTROL | MOD_ALT | MOD_NOREPEAT, ord("F"), "Ctrl+Alt+F"),
     HOTKEY_TALK: (MOD_CONTROL | MOD_ALT | MOD_NOREPEAT, VK_TALK, "Ctrl+Alt+V"),
 }
 RATE = 16000
 MAX_TALK_S = 60
 
+# Menu label and --provider override. "default" is whatever ~/.config/freefall/config.toml says.
+MODELS = {
+    "default": ("My configured model (Gemini)", None),
+    "claude": ("Claude Haiku (Claude Code login)", "claude-code:haiku"),
+    "demo": ("Demo model (offline, no key)", None),
+}
 
-def run_args(*, demo: bool, live: bool, text: str | None = None, voice_file: str | None = None) -> list[str]:
+
+def claude_available() -> bool:
+    from freefall.config import Config
+    from freefall.providers.claude_code import find_claude
+
+    try:
+        return bool(find_claude(Config()))
+    except Exception:
+        return False
+
+
+def choice_file() -> Path:
+    return Path.home() / ".freefall" / "tray-model"
+
+
+def saved_model() -> str:
+    try:
+        saved = choice_file().read_text(encoding="utf-8").strip()
+    except OSError:
+        saved = ""
+    if saved in MODELS:
+        return saved
+    return "default" if (Path.home() / ".config" / "freefall" / "config.toml").exists() else "demo"
+
+
+def run_args(
+    *, demo: bool, live: bool, text: str | None = None, voice_file: str | None = None, provider: str | None = None
+) -> list[str]:
     """Arguments for `freefall run`. Never --yes-live or --no-confirm."""
     args = ["run", "--live" if live and not demo else "--dry-run"]
     if demo:
         args += ["--provider", "fake:demo", "--decider", "local"]
+    elif provider:
+        args += ["--provider", provider]
     if voice_file:
         args += ["--voice-file", voice_file]
     else:
@@ -48,11 +85,16 @@ def run_args(*, demo: bool, live: bool, text: str | None = None, voice_file: str
 
 def console_main(argv: list[str]) -> int:
     """Runs inside the new console: the CLI, then wait so the output can be read."""
-    from freefall.cli import main as cli_main
+    if argv[:1] == ["live-voice"]:
+        from freefall.live_win import main as entry
+
+        argv = argv[1:]
+    else:
+        from freefall.cli import main as entry
 
     code = 1
     try:
-        code = cli_main(argv) or 0
+        code = entry(argv) or 0
     except SystemExit as exc:
         if exc.code:
             print(exc.code)
@@ -111,17 +153,44 @@ def record_while(held, path: str) -> float:
 
 class App:
     def __init__(self) -> None:
-        self.demo = True
+        self.model = saved_model()
         self.live_next = False
+        self.voice = None
         self.icon = None
         self.busy = threading.Lock()
 
+    @property
+    def demo(self) -> bool:
+        return self.model == "demo"
+
+    @demo.setter
+    def demo(self, on: bool) -> None:
+        self.model = "demo" if on else "default"
+
+    def choose(self, model: str) -> None:
+        self.model, self.live_next = model, False
+        try:
+            choice_file().parent.mkdir(parents=True, exist_ok=True)
+            choice_file().write_text(model, encoding="utf-8")
+        except OSError as exc:
+            self.notify(f"Could not remember the model: {exc}")
+        self.refresh()
+
+    def live_voice(self) -> None:
+        if self.voice is not None and self.voice.poll() is None:
+            return self.notify("A voice session is already open.")
+        if self.demo:
+            return self.notify("Demo is offline. Pick another model in the menu to talk live.")
+        live, self.live_next = self.live_next, False
+        self.voice = spawn(["live-voice", "--live"] if live else ["live-voice"])
+        self.refresh()
+
     def title(self) -> str:
-        return "Freefall (LIVE for the next request)" if self.live_next and not self.demo else "Freefall (dry-run)"
+        return "Freefall (LIVE for the next request)" if self.live_next else "Freefall (dry-run)"
 
     def launch(self, **kw) -> None:
         live, self.live_next = self.live_next, False  # live is good for one request
-        spawn(run_args(demo=self.demo, live=live, **kw))
+        spawn(run_args(demo=self.demo, live=live, provider=MODELS[self.model][1], **kw))
         self.refresh()
 
     def type_request(self) -> None:
@@ -166,7 +235,7 @@ class App:
     def refresh(self) -> None:
         if self.icon is not None:
             self.icon.title = self.title()
-            self.icon.icon = make_icon(self.live_next and not self.demo)
+            self.icon.icon = make_icon(self.live_next)
             self.icon.update_menu()
 
     def hotkey_loop(self) -> None:
@@ -178,17 +247,22 @@ class App:
         msg = wintypes.MSG()
         while user32.GetMessageW(ctypes.byref(msg), None, 0, 0) > 0:
             if msg.message == WM_HOTKEY:
-                target = self.type_request if msg.wParam == HOTKEY_TYPE else self.talk
+                targets = {HOTKEY_TYPE: self.type_request, HOTKEY_TALK: self.talk, HOTKEY_LIVE: self.live_voice}
+                target = targets[msg.wParam]
                 threading.Thread(target=target, daemon=True).start()
 
     def run(self) -> None:
         import pystray
         from pystray import MenuItem as Item
 
-        def toggle_demo(*_):
-            self.demo = not self.demo
-            self.live_next = False
-            self.refresh()
+        def model_item(key):
+            return Item(
+                MODELS[key][0],
+                lambda *_: self.choose(key),
+                checked=lambda _: self.model == key,
+                radio=True,
+                visible=key != "claude" or claude_available(),
+            )
 
         def toggle_live(*_):
             self.live_next = not self.live_next
@@ -200,7 +274,8 @@ class App:
                 lambda *_: threading.Thread(target=self.type_request, daemon=True).start(),
                 default=True,
             ),
-            Item("Demo model (offline, no key)", toggle_demo, checked=lambda _: self.demo),
+            Item("Talk live, Gemini  (Ctrl+Alt+L)", lambda *_: self.live_voice()),
+            Item("Model", pystray.Menu(*(model_item(k) for k in MODELS))),
             Item(
                 "Live for the next request (moves your mouse)",
                 toggle_live,

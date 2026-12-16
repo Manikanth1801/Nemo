@@ -78,6 +78,7 @@ async def ack(ws, c, ok=True):
 
 
 def test_streaming_and_audio(monkeypatch):
+    as_brain_host(monkeypatch, "macos")  # a Windows brain asks about a click it cannot name
     ready = asyncio.Event()
 
     class Planner(FakeProvider):

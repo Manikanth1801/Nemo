@@ -95,7 +95,7 @@ def test_background_focus_refusal_reaches_the_planner_with_its_reason(monkeypatc
     refusal = "background_focus: focusing would steal the foreground in Background mode; use coordinates or Drive mode"
 
     async def run():
-        async with client("background", platform="windows") as (ws, s):
+        async with client("background", platform="windows", confirmations=False) as (ws, s):
             s.cfg.provider = "openrouter:test/planner"
             await send(ws, "input.text.append", text="type Ada into the name field")
             first = (await until(ws, "computer.commands"))["cmds"][0]
