@@ -7,7 +7,6 @@
 </h1>
 
 <p align="center">
-  <a href="https://github.com/Manikanth1801/Nemo/actions/workflows/ci.yml"><img src="https://github.com/Manikanth1801/Nemo/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT"></a>
   <img src="https://img.shields.io/badge/macOS-14%2B-black?logo=apple" alt="macOS 14 or later">
 </p>
@@ -22,34 +21,15 @@ Nemo is a voice and screen agent for macOS that works with any model: OpenAI, An
 
 ## Install
 
-macOS 14 or later. Windows and Linux are in preview: a Windows MSI (not signed yet) and a Linux AppImage are on the [releases page](https://github.com/Manikanth1801/Nemo/releases).
+macOS 14 or later. There is no packaged download yet, so build it from source. Windows and Linux are in preview.
 
-<p>
-  <a href="https://github.com/Manikanth1801/Nemo/releases/latest/download/Nemo-macOS.dmg"><img src="https://img.shields.io/badge/Download-Nemo%20for%20macOS-black?style=for-the-badge&logo=apple" alt="Download Nemo for macOS (DMG)"></a>
-</p>
-
-One line in Terminal (checks the SHA-256 before it installs anything, no sudo):
+You need the Command Line Tools, `xcode-select --install`, no Xcode, and Python 3.11+ or [uv](https://docs.astral.sh/uv/):
 
 ```bash
-curl -fsSL https://manikanth1801.github.io/Nemo/install.sh | sh
-```
-
-Homebrew is not published yet. Use the one-line installer or the DMG above.
-
-From source (needs the Command Line Tools, `xcode-select --install`, no Xcode, and Python 3.11+ or [uv](https://docs.astral.sh/uv/)):
-
-```bash
-git clone https://github.com/Manikanth1801/Nemo && cd nemo
+git clone https://github.com/Manikanth1801/Nemo && cd Nemo
 make app                      # Python brain in .venv + Nemo.app, one command
 open app/build/Nemo.app
 ```
-
-**First open of the DMG.** Nemo is not signed with an Apple Developer ID yet, so macOS blocks the first open:
-
-1. Drag Nemo to Applications and open it once. macOS says it cannot check it.
-2. Open System Settings > Privacy & Security and click **Open Anyway** (on macOS 14 you can instead right-click the app and choose **Open**).
-
-Once is enough. The one-line installer skips this step: it checks the download against the release's `SHA256SUMS` first and only then clears the quarantine flag on Nemo.app.
 
 The app starts its own brain. Onboarding asks for three permissions, lets you pick a model and paste its key (saved in your login Keychain), tells you plainly what it will send and to whom (see [What leaves your computer](#what-leaves-your-computer)), then runs a **dry run**: Nemo plans steps on your real screen and shows where it would act, and clicks nothing. No key yet? Pick **Demo**, a scripted model that needs no key and no network.
 
@@ -357,7 +337,7 @@ Speech-to-text (`--stt`) for push to talk: `openai:gpt-4o-mini-transcribe` by de
 | `whisper:small` | 250 MB | 99 languages, weaker on single words |
 | `whisper:turbo` | 1.1 GB | 99 languages, slow on Intel Macs |
 
-In the app, download and pick one in Settings > Voice. From the command line: `nemo speech-model install parakeet:v3`, then `nemo serve --stt parakeet:v3`. The speech engine (ONNX Runtime, about 121 MB) comes with Nemo.dmg; a source install adds it when its Python is 3.12 or 3.13 (`make app`, or `pip install -e '.[local-stt]'`). Nothing installs Python packages later: Settings > Voice only downloads the model. While a model here is in use, your voice stays on this Mac and Live mode stays off. Files come from Hugging Face, pinned to a revision and checked by SHA-256; a copy already downloaded by Handy is reused. After that, transcription is offline. Parakeet and Canary are by NVIDIA (CC BY 4.0), Whisper by OpenAI; the ONNX files are by istupakov and onnx-community.
+In the app, download and pick one in Settings > Voice. From the command line: `nemo speech-model install parakeet:v3`, then `nemo serve --stt parakeet:v3`. The speech engine (ONNX Runtime, about 121 MB) is added by a source install when its Python is 3.12 or 3.13 (`make app`, or `pip install -e '.[local-stt]'`). Nothing installs Python packages later: Settings > Voice only downloads the model. While a model here is in use, your voice stays on this Mac and Live mode stays off. Files come from Hugging Face, pinned to a revision and checked by SHA-256; a copy already downloaded by Handy is reused. After that, transcription is offline. Parakeet and Canary are by NVIDIA (CC BY 4.0), Whisper by OpenAI; the ONNX files are by istupakov and onnx-community.
 
 To remove a downloaded model, run `nemo speech-model remove <model>`, for example `nemo speech-model remove parakeet:v3`. If Windows says a file is in use, close the program using the model and retry. The command prints `missing` once the model folder is gone.
 
@@ -476,7 +456,7 @@ Report vulnerabilities privately; see [SECURITY.md](SECURITY.md).
 
 **The app says it cannot find its brain.** Run `make app` in the Nemo folder (it records where the brain lives), then click Retry. `make doctor` explains anything else that is missing.
 
-**Windows or Linux?** In preview. Nemo runs on macOS 14 or later, and v0.2.0 adds a Windows preview (an MSI installer, not signed yet) and a Linux preview (an AppImage for X11 and Wayland), on the [releases page](https://github.com/Manikanth1801/Nemo/releases). Both still need more testing on real machines, so expect rough edges and please report what you find.
+**Windows or Linux?** In preview. Nemo runs on macOS 14 or later, with Windows and Linux (X11 and Wayland) previews in `clients/`. Both still need more testing on real machines, so expect rough edges and please report what you find.
 
 ## Roadmap
 
