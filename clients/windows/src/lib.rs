@@ -1,7 +1,7 @@
-//! Freefall client for Windows.
+//! Nemo client for Windows.
 //!
 //! The session, protocol, safety and privacy rules come from
-//! `freefall-client-core`. This crate adds the Windows backends:
+//! `nemo-client-core`. This crate adds the Windows backends:
 //!
 //! - capture: Windows.Graphics.Capture. Full screen (the default): one
 //!   monitor item. Private mode (opt-in): one item per top-level window of
@@ -30,10 +30,10 @@ pub mod winlist;
 #[cfg(windows)]
 pub mod win;
 
-use freefall_client_core::fakes;
-use freefall_client_core::runner::{self, Args, FAKE_TARGET, RunHooks};
+use nemo_client_core::fakes;
+use nemo_client_core::runner::{self, Args, FAKE_TARGET, RunHooks};
 
-pub const CLIENT_NAME: &str = "freefall-windows/0.1";
+pub const CLIENT_NAME: &str = "nemo-windows/0.1";
 
 /// Shown before the first frame: what is shared, with whom, and how to stop.
 pub fn disclosure(a: &Args) -> String {
@@ -42,9 +42,9 @@ pub fn disclosure(a: &Args) -> String {
         None => "your full screen (display 1)".into(),
     };
     format!(
-        "Freefall is sharing {what} with the brain at {} until this run ends. \
+        "Nemo is sharing {what} with the brain at {} until this run ends. \
          Windows draws a yellow border around what is shared. Press Esc twice to stop everything. \
-         Esc twice may not reach Freefall while a window running as administrator has focus; \
+         Esc twice may not reach Nemo while a window running as administrator has focus; \
          click another window first, or close this terminal to stop.",
         a.brain
     )
@@ -76,7 +76,7 @@ pub fn main() -> i32 {
 fn real(a: &Args, output: impl FnMut(String)) -> Result<(), String> {
     win::init()?;
     let target = a.private.as_deref().map(win::find_target).transpose()?;
-    let backends = win::backends(target, a.mode == freefall_client_core::protocol::Mode::Background)?;
+    let backends = win::backends(target, a.mode == nemo_client_core::protocol::Mode::Background)?;
     let monitor = win::monitor::Monitor::start()?;
     let hooks = RunHooks {
         // Unused without --private (full screen binds nothing).

@@ -9,7 +9,7 @@ SRC = Path(__file__).resolve().parents[1] / "src"
 def run_module(tmp_path, *args):
     env = {**os.environ, "PYTHONPATH": str(SRC)}
     return subprocess.run(
-        [sys.executable, "-m", "freefall", *args],
+        [sys.executable, "-m", "nemo", *args],
         cwd=tmp_path,
         env=env,
         capture_output=True,

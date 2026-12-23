@@ -6,8 +6,8 @@ reference makes every later small step look small too, so slow motion never
 reaches the target.
 """
 
-from freefall.point.gestures import Gesture, Lane
-from freefall.point.wire import Rect
+from nemo.point.gestures import Gesture, Lane
+from nemo.point.wire import Rect
 
 
 def test_small_moves_accumulate_instead_of_being_lost():

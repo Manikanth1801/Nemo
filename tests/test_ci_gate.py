@@ -130,7 +130,7 @@ def load_script(name):
 
 def test_release_fills_the_cask_version_and_sha256():
     fill = load_script("fill_cask").fill
-    cask = 'cask "freefall" do\n  version "0.0.0"\n  sha256 "' + "0" * 64 + '"\nend\n'
+    cask = 'cask "nemo" do\n  version "0.0.0"\n  sha256 "' + "0" * 64 + '"\nend\n'
     out = fill(cask, "1.2.3", "ab" * 32)
     assert '  version "1.2.3"' in out and '  sha256 "' + "ab" * 32 + '"' in out
     for bad in (("v1.2.3", "ab" * 32), ("1.2.3", "xyz"), ("1.2.3", "AB" * 32)):
@@ -141,7 +141,7 @@ def test_release_fills_the_cask_version_and_sha256():
 
 
 def test_the_real_cask_can_be_filled():
-    cask = ROOT / "packaging" / "homebrew" / "freefall.rb"
+    cask = ROOT / "packaging" / "homebrew" / "nemo.rb"
     if not cask.is_file():
         pytest.skip("no cask in this tree (the public export has none)")
     out = load_script("fill_cask").fill(cask.read_text(), "1.2.3", "cd" * 32)

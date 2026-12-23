@@ -3,13 +3,13 @@ requires = ["setuptools==84.2.1"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "freefall"
+name = "nemo"
 version = "0.2.0"
 description = "Open-source, model-agnostic voice-and-screen computer-use agent for macOS, with an experimental Windows CLI"
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.11"
-authors = [{ name = "Freefall contributors" }]
+authors = [{ name = "Nemo contributors" }]
 classifiers = [
   "Operating System :: MacOS :: MacOS X",
   "Operating System :: Microsoft :: Windows",
@@ -82,7 +82,7 @@ voice = ["sounddevice==0.5.6"]
 # The Windows tray app (tray_win.py).
 tray = ["pystray==0.19.5", "six==1.17.0"]
 # On-device speech-to-text (audio/local_speech.py), about 121 MB. Not in the
-# default dependencies: Freefall.dmg's brain ships with these pins (hashed in
+# default dependencies: Nemo.dmg's brain ships with these pins (hashed in
 # scripts/brain-lock.txt) and install.sh adds them on Python 3.12 or 3.13.
 # Nothing installs them at runtime. onnx-asr has the preprocessing and
 # decoding of each model family. 1.23.2 is the last ONNX Runtime with Intel
@@ -104,15 +104,15 @@ dev = ["pytest==9.2.0", "iniconfig==2.3.1", "packaging==26.4", "pluggy==1.7.0", 
        "coverage==7.18.0"]
 
 [project.scripts]
-freefall = "freefall.cli:main"
+nemo = "nemo.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
 # tested_models.json: the providers catalog. update_keys.json: public keys that
-# sign the update manifest (design: src/freefall/update.py).
-freefall = ["tested_models.json", "update_keys.json"]
+# sign the update manifest (design: src/nemo/update.py).
+nemo = ["tested_models.json", "update_keys.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -139,12 +139,12 @@ line-ending = "lf"
 # until the count reaches zero; then make ci-lint runs it as a gate.
 [tool.mypy]
 python_version = "3.11"
-files = ["src/freefall"]
+files = ["src/nemo"]
 ignore_missing_imports = true
 warn_unused_configs = true
 
 [tool.coverage.run]
-source = ["freefall"]
+source = ["nemo"]
 branch = false
 data_file = ".scratch/coverage/.coverage"
 

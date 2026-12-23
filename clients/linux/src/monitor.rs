@@ -15,7 +15,7 @@
 use std::sync::mpsc::{Receiver, Sender, TryRecvError, channel};
 use std::time::Instant;
 
-use freefall_client_core::safety::{EVENT_TAG, UserEvent, UserEventKind};
+use nemo_client_core::safety::{EVENT_TAG, UserEvent, UserEventKind};
 
 /// XInput2 raw event types (XI2.h).
 pub const XI_RAW_KEY_PRESS: u16 = 13;
@@ -49,7 +49,7 @@ pub fn is_xtest_device(name: &str) -> bool {
 }
 
 /// Shortcut id bound through the GlobalShortcuts portal.
-pub const STOP_SHORTCUT_ID: &str = "freefall-stop";
+pub const STOP_SHORTCUT_ID: &str = "nemo-stop";
 pub const STOP_SHORTCUT_TRIGGER: &str = "LOGO+Escape";
 
 /// What the OS side sends to the session.
@@ -152,7 +152,7 @@ impl ChannelMonitor {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use freefall_client_core::safety::{Decision, InputArbiter};
+    use nemo_client_core::safety::{Decision, InputArbiter};
 
     #[test]
     fn raw_events_map_and_xtest_is_tagged() {

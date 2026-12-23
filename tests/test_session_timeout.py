@@ -2,8 +2,8 @@ import asyncio
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
-from freefall.config import Config
-from freefall.server.session import Session
+from nemo.config import Config
+from nemo.server.session import Session
 
 
 def test_session_timeout_reports_a_stopped_task_with_a_timeout_reason():

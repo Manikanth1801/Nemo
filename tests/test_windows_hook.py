@@ -13,8 +13,8 @@ pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="Windows-only")
 
 
 def test_keyboard_event_filtering():
-    from freefall._win32 import OUR_TAG
-    from freefall.act.interrupt_win import WM_KEYDOWN, WM_SYSKEYDOWN, WM_KEYUP, KBDLLHOOKSTRUCT, key_event
+    from nemo._win32 import OUR_TAG
+    from nemo.act.interrupt_win import WM_KEYDOWN, WM_SYSKEYDOWN, WM_KEYUP, KBDLLHOOKSTRUCT, key_event
 
     info = KBDLLHOOKSTRUCT(0x1B, 1, 0, 0, 0)
     assert key_event(WM_KEYDOWN, info) == ("key_down", 0x1B, False)
@@ -27,8 +27,8 @@ def test_keyboard_event_filtering():
 def test_mouse_event_filtering():
     from ctypes import wintypes
 
-    from freefall._win32 import OUR_TAG
-    from freefall.act import interrupt_win as I
+    from nemo._win32 import OUR_TAG
+    from nemo.act import interrupt_win as I
 
     info = I.MSLLHOOKSTRUCT(wintypes.POINT(10, 20), 0, 0, 0, 0)
     assert I.mouse_event(I.WM_MOUSEMOVE, info) == ("mouse_move", False)
@@ -44,8 +44,8 @@ def test_mouse_event_filtering():
 
 
 def test_esc_keycode_is_windows_vk_escape():
-    from freefall.act.interrupt import ESC_KEYCODE, UserInputMonitor
-    from freefall.safety.killswitch import KillSwitch
+    from nemo.act.interrupt import ESC_KEYCODE, UserInputMonitor
+    from nemo.safety.killswitch import KillSwitch
 
     assert ESC_KEYCODE == 0x1B
     ks = KillSwitch()
@@ -57,8 +57,8 @@ def test_esc_keycode_is_windows_vk_escape():
 
 
 def test_hooks_install_and_stop_cleanly():
-    from freefall.act.interrupt import UserInputMonitor
-    from freefall.safety.killswitch import KillSwitch
+    from nemo.act.interrupt import UserInputMonitor
+    from nemo.safety.killswitch import KillSwitch
 
     mon = UserInputMonitor(KillSwitch()).start()
     try:

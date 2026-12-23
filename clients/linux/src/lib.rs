@@ -1,7 +1,7 @@
-//! Freefall client for Linux.
+//! Nemo client for Linux.
 //!
 //! The session, protocol, safety and privacy rules come from
-//! `freefall-client-core`. This crate adds the Linux backends:
+//! `nemo-client-core`. This crate adds the Linux backends:
 //!
 //! - X11 ([`x11`]): full screen from the root window (the default); Private
 //!   mode pastes only the bound process's own window pixmaps (Composite,
@@ -48,16 +48,16 @@ pub mod pw;
 #[cfg(target_os = "linux")]
 pub mod x11;
 
-use freefall_client_core::backend::Backends;
-use freefall_client_core::fakes;
-use freefall_client_core::privacy::TargetBinding;
-use freefall_client_core::protocol::Mode;
-use freefall_client_core::runner::{self, Args, FAKE_TARGET, RunHooks};
-use freefall_client_core::session::UserMonitor;
+use nemo_client_core::backend::Backends;
+use nemo_client_core::fakes;
+use nemo_client_core::privacy::TargetBinding;
+use nemo_client_core::protocol::Mode;
+use nemo_client_core::runner::{self, Args, FAKE_TARGET, RunHooks};
+use nemo_client_core::session::UserMonitor;
 
 use crate::monitor::ChannelMonitor;
 
-pub const CLIENT_NAME: &str = "freefall-linux/0.1";
+pub const CLIENT_NAME: &str = "nemo-linux/0.1";
 
 /// Shown before the first frame: what is shared, with whom, and how to stop.
 pub fn disclosure(a: &Args) -> String {
@@ -66,7 +66,7 @@ pub fn disclosure(a: &Args) -> String {
         None => "your full screen (display 1)".into(),
     };
     format!(
-        "Freefall is sharing {what} with the brain at {} until this run ends. \
+        "Nemo is sharing {what} with the brain at {} until this run ends. \
          Press Esc twice to stop everything (on Wayland: the stop shortcut you confirm).",
         a.brain
     )
@@ -148,9 +148,9 @@ pub fn real_backends(mode: Mode, private: Option<&str>) -> Result<Real, String> 
 #[cfg(target_os = "linux")]
 mod linux {
     use super::*;
-    use freefall_client_core::backend::{Accessibility, AxAction, Input};
-    use freefall_client_core::privacy::{AxNode, ProcessProbe};
-    use freefall_client_core::protocol::AxElement;
+    use nemo_client_core::backend::{Accessibility, AxAction, Input};
+    use nemo_client_core::privacy::{AxNode, ProcessProbe};
+    use nemo_client_core::protocol::AxElement;
 
     use crate::display::{self, DisplayServer};
     use crate::proc::ProcProbe;
@@ -277,7 +277,7 @@ mod linux {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use freefall_client_core::protocol::platform_of;
+    use nemo_client_core::protocol::platform_of;
 
     #[test]
     fn disclosure_platform_and_the_stop_monitor_rule() {
@@ -306,15 +306,15 @@ mod tests {
 
     #[test]
     fn a_dry_run_without_a_stop_monitor_keeps_running() {
-        use freefall_client_core::safety::Decision;
-        use freefall_client_core::transport::{Transport, mem_pair};
-        use freefall_client_core::{Client, ClientConfig};
+        use nemo_client_core::safety::Decision;
+        use nemo_client_core::transport::{Transport, mem_pair};
+        use nemo_client_core::{Client, ClientConfig};
         use std::time::Duration;
 
         // Wayland without GlobalShortcuts, or a cancelled bind dialog: no monitor.
         for mode in [Mode::DryRun, Mode::Guide] {
             let (client_end, mut brain) = mem_pair();
-            let created = r#"{"type":"session.created","id":"e","session":"s_1","ts":1.0,"data":{"session":"s_1","brain":"freefall/0.2"}}"#;
+            let created = r#"{"type":"session.created","id":"e","session":"s_1","ts":1.0,"data":{"session":"s_1","brain":"nemo/0.2"}}"#;
             brain.send_text(created.into()).unwrap();
             let mut cfg = ClientConfig::new(CLIENT_NAME);
             cfg.mode = mode;

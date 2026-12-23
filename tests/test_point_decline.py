@@ -10,10 +10,10 @@ import asyncio
 
 import pytest
 
-from freefall.act.executor import ExecResult
-from freefall.config import Config
-from freefall.decide import get_decider
-from freefall.point.dexter import PointResult
+from nemo.act.executor import ExecResult
+from nemo.config import Config
+from nemo.decide import get_decider
+from nemo.point.dexter import PointResult
 
 from test_brain import make
 

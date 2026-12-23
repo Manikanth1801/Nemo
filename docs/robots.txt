@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://walidboulanouar.github.io/freefall/sitemap.xml
+Sitemap: https://manikanth1801.github.io/Nemo/sitemap.xml

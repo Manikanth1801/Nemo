@@ -20,12 +20,12 @@ import json
 
 import pytest
 
-from freefall.commands import Command, parse_line
-from freefall.decide.fake import FakeDecider
-from freefall.decide.local import risky
-from freefall.elements import parse_table
-from freefall.providers.fake import FakeProvider
-from freefall.safety.gate import SafetyGate
+from nemo.commands import Command, parse_line
+from nemo.decide.fake import FakeDecider
+from nemo.decide.local import risky
+from nemo.elements import parse_table
+from nemo.providers.fake import FakeProvider
+from nemo.safety.gate import SafetyGate
 
 from brain_host import as_brain_host
 from test_elements import client, payload
@@ -66,9 +66,9 @@ async def replay(
     task. `on_cmd(ws, cmd, ran)` runs after each command is acknowledged.
     Returns (lines run, confirmations); every confirmation is refused. With
     `until_ran`, returns as soon as that line ran."""
-    monkeypatch.setenv("FREEFALL_FAKE_ANSWERS", json.dumps({"risk": LOW, "step_done": step_done}))
+    monkeypatch.setenv("NEMO_FAKE_ANSWERS", json.dumps({"risk": LOW, "step_done": step_done}))
     planner = FakeProvider(script=script, delay_s=delay_s)
-    monkeypatch.setattr("freefall.server.session.get_provider", lambda *_: planner)
+    monkeypatch.setattr("nemo.server.session.get_provider", lambda *_: planner)
     ran, asked = [], []
     as_brain_host(monkeypatch, platform)
     async with client(decider="fake", platform=platform) as (ws, s):
@@ -109,7 +109,7 @@ def run(monkeypatch, *args, **kw):
 def lag(monkeypatch, seconds=0.0):
     """The report lag only hides timing races here; these tests are about
     which report counts, so they set it to 0."""
-    monkeypatch.setattr("freefall.server.dispatch.FOCUS_REPORT_LAG_S", seconds)
+    monkeypatch.setattr("nemo.server.dispatch.FOCUS_REPORT_LAG_S", seconds)
 
 
 # ------------------------------------------------ F2: a newer report beats the plan

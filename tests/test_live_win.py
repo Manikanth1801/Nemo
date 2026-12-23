@@ -1,4 +1,4 @@
-"""freefall.live_win end to end: the in-process brain, a scripted live model,
+"""nemo.live_win end to end: the in-process brain, a scripted live model,
 the real WebSocket protocol, the real gate and Executor, and a recording
 stub where SendInput would be. Nothing is captured, recorded or injected."""
 
@@ -16,16 +16,16 @@ pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="live_win is the
 
 from brain_host import as_brain_host  # noqa: E402
 
-from freefall import live_win  # noqa: E402
-from freefall.act.interrupt import ESC_KEYCODE, UserInputMonitor  # noqa: E402
-from freefall.config import Config  # noqa: E402
-from freefall.live import fake  # noqa: E402
-from freefall.live.base import LiveEvent  # noqa: E402
-from freefall.live.resolve import Found, Resolver  # noqa: E402
-from freefall.safety import gate_win  # noqa: E402
-from freefall.safety.killswitch import KillSwitch  # noqa: E402
-from freefall.server import dispatch  # noqa: E402
-from freefall.types import DisplayGeometry, Frame  # noqa: E402
+from nemo import live_win  # noqa: E402
+from nemo.act.interrupt import ESC_KEYCODE, UserInputMonitor  # noqa: E402
+from nemo.config import Config  # noqa: E402
+from nemo.live import fake  # noqa: E402
+from nemo.live.base import LiveEvent  # noqa: E402
+from nemo.live.resolve import Found, Resolver  # noqa: E402
+from nemo.safety import gate_win  # noqa: E402
+from nemo.safety.killswitch import KillSwitch  # noqa: E402
+from nemo.server import dispatch  # noqa: E402
+from nemo.types import DisplayGeometry, Frame  # noqa: E402
 
 # A 1920x1080 primary display seen as a 640x360 frame: frame pixels x3.
 DISPLAY = DisplayGeometry(1, 0.0, 0.0, 1920.0, 1080.0, 1.0)
@@ -199,7 +199,7 @@ def test_a_click_on_send_asks_and_only_a_yes_runs_it(monkeypatch, answer):
 
 
 def test_a_click_into_an_excluded_app_is_denied_before_the_client(monkeypatch):
-    from freefall.capture import exclude_win
+    from nemo.capture import exclude_win
 
     monkeypatch.setattr(exclude_win, "exe_at_point", lambda x, y: "outlook.exe")
 

@@ -9,27 +9,27 @@ from codecs import BOM_UTF8
 
 import pytest
 
-from freefall.config import ConfigError, load_config
+from nemo.config import ConfigError, load_config
 
 
 def write(tmp_path, text: str):
-    path = tmp_path / "freefall.toml"
+    path = tmp_path / "nemo.toml"
     path.write_text(text, encoding="utf-8")
     return path
 
 
 def test_utf8_config_from_windows_powershell(tmp_path, monkeypatch):
-    monkeypatch.delenv("FREEFALL_PROVIDER", raising=False)
-    path = tmp_path / "freefall.toml"
+    monkeypatch.delenv("NEMO_PROVIDER", raising=False)
+    path = tmp_path / "nemo.toml"
     path.write_bytes(BOM_UTF8 + b'provider = "fake:demo"\r\n')
     assert load_config(path).provider == "fake:demo"
 
 
 @pytest.mark.parametrize("body", [b"max_turns = [", b"# invalid UTF-8: \xff"])
 def test_invalid_config_after_utf8_bom_is_rejected(tmp_path, body):
-    path = tmp_path / "freefall.toml"
+    path = tmp_path / "nemo.toml"
     path.write_bytes(BOM_UTF8 + body)
-    with pytest.raises(ConfigError, match="freefall.toml"):
+    with pytest.raises(ConfigError, match="nemo.toml"):
         load_config(path)
 
 

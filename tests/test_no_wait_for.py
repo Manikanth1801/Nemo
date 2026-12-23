@@ -10,9 +10,9 @@ from __future__ import annotations
 import ast
 from pathlib import Path
 
-import freefall
+import nemo
 
-SRC = Path(freefall.__file__).resolve().parent
+SRC = Path(nemo.__file__).resolve().parent
 # Files (relative to the package) allowed to keep a wait_for on purpose, with
 # why. Keep it empty: a new entry needs a reason it can never be cancelled.
 ALLOWED: dict[str, str] = {}

@@ -5,7 +5,7 @@
 //! in the keyboard map. The RemoteDesktop portal (Wayland drive mode) takes
 //! the keysym itself.
 
-use freefall_client_core::lines::Button;
+use nemo_client_core::lines::Button;
 
 const NAMED: &[(&str, u32)] = &[
     // The brain names keys the macOS way: "delete" is backspace.

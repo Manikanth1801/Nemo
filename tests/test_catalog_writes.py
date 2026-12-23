@@ -7,9 +7,9 @@ from pathlib import Path
 import httpx
 import pytest
 
-from freefall import catalog
-from freefall.cli import main
-from freefall.config import Config
+from nemo import catalog
+from nemo.cli import main
+from nemo.config import Config
 
 
 def refresh(cfg, model):
@@ -88,7 +88,7 @@ def test_models_cli_can_list_models_without_a_writable_cache(tmp_path, monkeypat
     (tmp_path / "catalog").write_text("occupied")
     config = tmp_path / "config.toml"
     config.write_text("")
-    monkeypatch.setenv("FREEFALL_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("NEMO_DATA_DIR", str(tmp_path))
     monkeypatch.setattr(catalog, "fetch", lambda url, transport: {"data": [{"id": "available"}]})
     assert main(["models", "--config", str(config), "--provider", vendor, "--json"]) == 0
     result = json.loads(capsys.readouterr().out)

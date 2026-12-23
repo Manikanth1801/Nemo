@@ -3,7 +3,7 @@ from io import BytesIO
 import pytest
 from PIL import Image, ImageDraw
 
-from freefall.privacy import FrameGuard, box_around, check, lit_outside
+from nemo.privacy import FrameGuard, box_around, check, lit_outside
 
 
 def jpeg(draw):
@@ -41,8 +41,8 @@ def test_frame_guard_checks_window_rects_and_fails_closed():
 def test_tripped_guard_ends_live_and_refuses_a_new_one():
     import asyncio
 
-    from freefall.config import Config
-    from freefall.server.session import HEADER, Session
+    from nemo.config import Config
+    from nemo.server.session import HEADER, Session
 
     async def run():
         s = Session(Config(provider="fake:scripted", decider="local", grounder="", live_provider="fake:fixture"))
@@ -67,7 +67,7 @@ def test_frame_guard_drops_new_sizes_until_it_learns_their_rects():
 
 
 def test_frames_held_over_two_seconds_trip_the_guard(monkeypatch):
-    import freefall.privacy as privacy
+    import nemo.privacy as privacy
 
     now = [100.0]
     monkeypatch.setattr(privacy.time, "monotonic", lambda: now[0])
@@ -80,7 +80,7 @@ def test_frames_held_over_two_seconds_trip_the_guard(monkeypatch):
 
 
 def test_a_passing_frame_resets_the_held_streak(monkeypatch):
-    import freefall.privacy as privacy
+    import nemo.privacy as privacy
 
     now = [100.0]
     monkeypatch.setattr(privacy.time, "monotonic", lambda: now[0])
@@ -94,8 +94,8 @@ def test_a_passing_frame_resets_the_held_streak(monkeypatch):
 
 
 def test_session_drops_guarded_frames_before_the_ring():
-    from freefall.config import Config
-    from freefall.server.session import HEADER, Session
+    from nemo.config import Config
+    from nemo.server.session import HEADER, Session
 
     s = Session(Config(provider="fake:scripted", decider="local"))
     s.frame_guard = FrameGuard([[250, 150, 130, 130]])

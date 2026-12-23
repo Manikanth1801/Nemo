@@ -3,8 +3,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from freefall import audio
-from freefall.cli import _voice_start
+from nemo import audio
+from nemo.cli import _voice_start
 
 
 def test_voice_startup_propagates_missing_audio_file(tmp_path):
@@ -73,7 +73,7 @@ def test_voice_file_with_failed_transcription_reports_an_error(tmp_path, monkeyp
     """Every final transcription failing is an outage to report, not silence
     (issue #166; test from public #180 by MSedgeMC). The status code is named,
     the provider's response text never is."""
-    from freefall.audio.voice import TranscriptionFailed
+    from nemo.audio.voice import TranscriptionFailed
 
     async def scenario():
         path = tmp_path / "voiced.wav"
@@ -95,7 +95,7 @@ def test_voice_file_with_failed_transcription_reports_an_error(tmp_path, monkeyp
 def test_a_failed_and_an_empty_transcript_is_a_failure_not_silence(tmp_path, monkeypatch):
     """One utterance transcribed to nothing, the next one failed: the failed one
     may have been the request, so it is reported, not read as silence."""
-    from freefall.audio.voice import TranscriptionFailed
+    from nemo.audio.voice import TranscriptionFailed
 
     async def scenario():
         path = tmp_path / "two.wav"

@@ -3,9 +3,9 @@
 import httpx
 import pytest
 
-from freefall import cli
-from freefall.cli import doctor_fixes, main
-from freefall.config import Config
+from nemo import cli
+from nemo.cli import doctor_fixes, main
+from nemo.config import Config
 
 ALL_OK = [
     ("Screen Recording", "ok", ""),
@@ -32,12 +32,12 @@ def _clear_keys(monkeypatch):
 
 
 def _doctor(monkeypatch, capsys, tmp_path, provider: str, handler) -> str:
-    """Run `freefall doctor` end to end with the OS checks stubbed and the local servers mocked."""
+    """Run `nemo doctor` end to end with the OS checks stubbed and the local servers mocked."""
     _clear_keys(monkeypatch)
     # Voice is set up (its default needs this key), so only the planner is checked.
     monkeypatch.setenv("OPENAI_API_KEY", "x")
     monkeypatch.chdir(tmp_path)
-    toml = tmp_path / "freefall.toml"
+    toml = tmp_path / "nemo.toml"
     toml.write_text(f'provider = "{provider}"\ndecider = "local"\n')
     real = cli._local_servers
     monkeypatch.setattr(cli, "_local_servers", lambda cfg: real(cfg, transport=httpx.MockTransport(handler)))

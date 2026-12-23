@@ -5,15 +5,15 @@ import sys
 
 import pytest
 
-from freefall.audio import local_speech
-from freefall.cli import main
+from nemo.audio import local_speech
+from nemo.cli import main
 
 SPEC = "whisper:small"
 
 
 @pytest.fixture
 def folder(monkeypatch, tmp_path):
-    monkeypatch.setenv("FREEFALL_MODELS_DIR", str(tmp_path / "models"))
+    monkeypatch.setenv("NEMO_MODELS_DIR", str(tmp_path / "models"))
     monkeypatch.setattr(local_speech, "python_supported", lambda: True)
     monkeypatch.setattr(local_speech, "runtime_available", lambda: True)
     monkeypatch.setattr(signal, "signal", lambda *_: None)

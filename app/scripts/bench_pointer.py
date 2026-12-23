@@ -1,9 +1,9 @@
 """Pointer bench on FixtureApp: per-step latency and click accuracy.
 
-Compares the path the fake planner uses today (an AX lookup, `freefall-client locate`,
+Compares the path the fake planner uses today (an AX lookup, `nemo-client locate`,
 exact by construction) with the Dexter pointer lane (`point "..."` through a
-running brain, its safety gate and the connected freefall-client client). Needs a brain
-started with FREEFALL_POINTER=dexter and an `freefall-client connect --target-app
+running brain, its safety gate and the connected nemo-client client). Needs a brain
+started with NEMO_POINTER=dexter and an `nemo-client connect --target-app
 FixtureApp` session (see app/scripts/bench_pointer.sh).
 
     python app/scripts/bench_pointer.py snapshot OUT.jpg     # guard + save one frame, no model call
@@ -24,10 +24,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from brain_ctl import call  # noqa: E402
 
-from freefall.privacy import box_around, check  # noqa: E402
+from nemo.privacy import box_around, check  # noqa: E402
 
-DEBUG_CLIENT = Path(__file__).resolve().parents[1] / ".build/debug/freefall-client"
-FREEFALL_CLIENT = os.environ.get("FREEFALL_CLIENT", str(DEBUG_CLIENT))
+DEBUG_CLIENT = Path(__file__).resolve().parents[1] / ".build/debug/nemo-client"
+NEMO_CLIENT = os.environ.get("NEMO_CLIENT", str(DEBUG_CLIENT))
 APP = os.environ.get("BENCH_APP", "FixtureApp")  # a renamed copy avoids clashing with other runs
 TARGETS = [
     ("search-button", 'Click the "Search" button'),
@@ -48,18 +48,18 @@ PRESS = re.compile(r"^(click|double|drag) (\d+) (\d+)")
 NUM = {k: re.compile(rf"{k} (\d+) ms") for k in ("step median", "max", "inference median", "setup", "first press")}
 
 
-def freefall_client(*args):
-    return subprocess.run([FREEFALL_CLIENT, *args], check=True, capture_output=True, text=True).stdout.strip()
+def nemo_client(*args):
+    return subprocess.run([NEMO_CLIENT, *args], check=True, capture_output=True, text=True).stdout.strip()
 
 
 def rect(ident):
     # Rects are in the frame the brain gets: with a target app set that is the
-    # target-app crop, so they are crop-relative (freefall-client locate --in-app-frame). The guard box
+    # target-app crop, so they are crop-relative (nemo-client locate --in-app-frame). The guard box
     # built from them is crop-relative too. BENCH_RECTS='{"search-button":
     # [x, y, w, h], ...}' (crop px) when AX cannot be read, e.g. a locked screen.
     if os.environ.get("BENCH_RECTS"):
         return tuple(json.loads(os.environ["BENCH_RECTS"])[ident])
-    rect = freefall_client("locate", "--app", APP, "--id", ident, "--rect", "--in-app-frame")
+    rect = nemo_client("locate", "--app", APP, "--id", ident, "--rect", "--in-app-frame")
     return tuple(int(v) for v in rect.split())
 
 
@@ -94,10 +94,10 @@ def bench_ax(n):
         times, hits = [], 0
         for _ in range(n):
             t0 = time.perf_counter()
-            cx, cy = (int(v) for v in freefall_client("locate", "--app", APP, "--id", ident, "--in-app-frame").split())
+            cx, cy = (int(v) for v in nemo_client("locate", "--app", APP, "--id", ident, "--in-app-frame").split())
             times.append((time.perf_counter() - t0) * 1000)
             hits += x <= cx < x + w and y <= cy < y + h
-        print(f"ax {ident:<14} hit {hits}/{n}  lookup {summary(times)} (includes freefall-client process start)")
+        print(f"ax {ident:<14} hit {hits}/{n}  lookup {summary(times)} (includes nemo-client process start)")
     return 0
 
 

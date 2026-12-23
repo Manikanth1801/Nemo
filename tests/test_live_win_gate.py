@@ -13,12 +13,12 @@ pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="the Windows gat
 
 from brain_host import as_brain_host  # noqa: E402
 
-from freefall.capture import exclude_win  # noqa: E402
-from freefall.commands import parse_line  # noqa: E402
-from freefall.config import Config  # noqa: E402
-from freefall.server.dispatch import WireGate  # noqa: E402
-from freefall.server.session import Session  # noqa: E402
-from freefall.types import Frame  # noqa: E402
+from nemo.capture import exclude_win  # noqa: E402
+from nemo.commands import parse_line  # noqa: E402
+from nemo.config import Config  # noqa: E402
+from nemo.server.dispatch import WireGate  # noqa: E402
+from nemo.server.session import Session  # noqa: E402
+from nemo.types import Frame  # noqa: E402
 
 PRIMARY = dict(id=1, width_pt=1920, height_pt=1080, scale=1, origin=[0, 0])
 

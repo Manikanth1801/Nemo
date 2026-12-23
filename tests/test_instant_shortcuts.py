@@ -9,9 +9,9 @@ import pytest
 from brain_host import as_brain_host
 from test_instant import NoNetwork, ack, client, send, until
 
-from freefall import instant
-from freefall.commands import parse_line
-from freefall.safety.gate import SafetyGate, Verdict
+from nemo import instant
+from nemo.commands import parse_line
+from nemo.safety.gate import SafetyGate, Verdict
 
 MAC = {
     "find": ("cmd", "f"),

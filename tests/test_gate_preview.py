@@ -8,7 +8,7 @@ import json
 from brain_host import as_brain_host
 from test_server import ack, client, send
 
-from freefall.providers.fake import FakeProvider
+from nemo.providers.fake import FakeProvider
 
 
 def planner(monkeypatch, *lines):
@@ -19,7 +19,7 @@ def planner(monkeypatch, *lines):
             for line in lines:
                 yield line + "\n"
 
-    monkeypatch.setattr("freefall.server.session.get_provider", lambda *_: Planner())
+    monkeypatch.setattr("nemo.server.session.get_provider", lambda *_: Planner())
 
 
 async def run_task(mode="dry-run", approve=True, stop_when=None):
@@ -75,12 +75,12 @@ def test_lines_without_a_point_send_no_target(monkeypatch):
 
 
 def test_a_declined_line_shows_its_target_but_never_reaches_the_client(monkeypatch):
-    from freefall.safety.gate import SafetyGate, Verdict
+    from nemo.safety.gate import SafetyGate, Verdict
 
     async def risky(self, cmd, frame=None, context="", under="", targets=(), held=()):
         return Verdict("confirm", "risk 0.90 >= 0.6", 0.9)
 
-    from freefall.server import dispatch
+    from nemo.server import dispatch
 
     monkeypatch.setattr(SafetyGate, "assess", risky)
     # This planner stands in for a real model: Background asks before a
@@ -114,7 +114,7 @@ def turns(monkeypatch, *replies):
             for line in replies[len(calls) - 1] if len(calls) <= len(replies) else ['done "ok"']:
                 yield line + "\n"
 
-    monkeypatch.setattr("freefall.server.session.get_provider", lambda *_: Planner())
+    monkeypatch.setattr("nemo.server.session.get_provider", lambda *_: Planner())
 
 
 def test_a_sent_line_is_never_withdrawn(monkeypatch):
@@ -124,7 +124,7 @@ def test_a_sent_line_is_never_withdrawn(monkeypatch):
 
 
 def test_an_allowed_line_dropped_as_stale_is_withdrawn(monkeypatch):
-    from freefall.server import dispatch
+    from nemo.server import dispatch
 
     monkeypatch.setattr(dispatch, "stale", lambda *a: True)  # the screen moved under the target
     turns(monkeypatch, ["click 4 6"])
@@ -137,7 +137,7 @@ def test_an_allowed_line_dropped_as_stale_is_withdrawn(monkeypatch):
 
 
 def test_a_line_the_repeat_guard_skips_is_withdrawn(monkeypatch):
-    from freefall.brain.loop import Brain
+    from nemo.brain.loop import Brain
 
     monkeypatch.setattr(Brain, "_repeats", lambda self, cmd: cmd.verb == "click")
     turns(monkeypatch, ["click 4 6"])
@@ -149,8 +149,8 @@ def test_a_line_the_repeat_guard_skips_is_withdrawn(monkeypatch):
 def test_a_line_stopped_after_the_working_label_is_withdrawn(monkeypatch):
     # #168: WireSink checks the stop again after its "Working" label and posts
     # nothing; that line never went out, so its preview is taken back.
-    from freefall.brain.loop import Brain
-    from freefall.server.session import Session
+    from nemo.brain.loop import Brain
+    from nemo.server.session import Session
 
     stopped = []
     label, stopping = Session.label, Brain._stopping

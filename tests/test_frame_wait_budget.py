@@ -1,8 +1,8 @@
 import asyncio
 from types import SimpleNamespace
 
-from freefall.capture import ring as ring_module
-from freefall.types import Frame
+from nemo.capture import ring as ring_module
+from nemo.types import Frame
 
 
 def test_frame_wait_uses_the_remaining_deadline_instead_of_a_full_poll(monkeypatch):

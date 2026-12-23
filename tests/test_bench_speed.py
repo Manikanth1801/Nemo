@@ -122,7 +122,7 @@ def test_trace_runs_offline_through_the_real_wire(bench, tmp_path, monkeypatch):
     # The bench drops API keys and sets the fake provider's timings for its
     # process: give it a copy so the rest of the suite sees the old values.
     monkeypatch.setattr(os, "environ", os.environ.copy())
-    from freefall.server import dispatch, session
+    from nemo.server import dispatch, session
 
     monkeypatch.setattr(dispatch, "SCRIPTED_VENDORS", set(dispatch.SCRIPTED_VENDORS))
     monkeypatch.setattr(session, "make_stt", session.make_stt)
@@ -148,7 +148,7 @@ def test_codex_stub_planner_runs_a_task_with_its_start_up_delay(bench, tmp_path,
     """--planner codex-stub: the chatgpt: provider on tests/codex_stub.py, a
     fresh app-server per run that takes --codex-start-ms to answer."""
     monkeypatch.setattr(os, "environ", os.environ.copy())
-    from freefall.server import dispatch, session
+    from nemo.server import dispatch, session
 
     monkeypatch.setattr(dispatch, "SCRIPTED_VENDORS", set(dispatch.SCRIPTED_VENDORS))
     monkeypatch.setattr(session, "make_stt", session.make_stt)
@@ -163,9 +163,9 @@ def test_a_busy_screen_counts_frames_and_skips_uploads_the_table_answers(bench, 
     Frames to the model are counted, the element table answers the stale-plan
     check, and the counting is undone afterwards."""
     monkeypatch.setattr(os, "environ", os.environ.copy())
-    from freefall.decide.fake import FakeDecider
-    from freefall.providers.fake import FakeProvider
-    from freefall.server import dispatch, session
+    from nemo.decide.fake import FakeDecider
+    from nemo.providers.fake import FakeProvider
+    from nemo.server import dispatch, session
 
     monkeypatch.setattr(dispatch, "SCRIPTED_VENDORS", set(dispatch.SCRIPTED_VENDORS))
     monkeypatch.setattr(session, "make_stt", session.make_stt)

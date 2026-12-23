@@ -6,7 +6,7 @@
 
 #[cfg(not(windows))]
 fn main() {
-    eprintln!("freefall-fixture is a Win32 app; it runs on Windows only");
+    eprintln!("nemo-fixture is a Win32 app; it runs on Windows only");
     std::process::exit(2);
 }
 
@@ -110,7 +110,7 @@ mod app {
         // SAFETY: a plain Win32 window on this thread with its message loop.
         unsafe {
             let instance = GetModuleHandleW(None)?;
-            let class = w!("FreefallFixture");
+            let class = w!("NemoFixture");
             let wc = WNDCLASSW {
                 lpfnWndProc: Some(wndproc),
                 hInstance: instance.into(),
@@ -123,7 +123,7 @@ mod app {
             let hwnd = CreateWindowExW(
                 WINDOW_EX_STYLE(0),
                 class,
-                w!("Freefall Fixture"),
+                w!("Nemo Fixture"),
                 WS_POPUP | WS_BORDER | WS_VISIBLE,
                 120,
                 120,
@@ -167,8 +167,8 @@ mod app {
             let _ = std::io::stdout().flush();
             let mut msg = MSG::default();
             // 0 is WM_QUIT and -1 an error: both end the loop (never spin on -1).
-            while freefall_windows::hooks::pumped(GetMessageW(&mut msg, None, 0, 0).0)
-                == freefall_windows::hooks::Pumped::Message
+            while nemo_windows::hooks::pumped(GetMessageW(&mut msg, None, 0, 0).0)
+                == nemo_windows::hooks::Pumped::Message
             {
                 let _ = TranslateMessage(&msg);
                 DispatchMessageW(&msg);

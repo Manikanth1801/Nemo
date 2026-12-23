@@ -38,7 +38,7 @@ def test_talk_while_transcribing_is_reported_and_does_not_leak_audio(monkeypatch
                 await gate.wait()
             return ""
 
-    monkeypatch.setattr("freefall.server.session.make_stt", lambda *a, **kw: SlowSTT())
+    monkeypatch.setattr("nemo.server.session.make_stt", lambda *a, **kw: SlowSTT())
 
     async def run():
         async with client() as (ws, s):

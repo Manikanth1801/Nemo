@@ -6,9 +6,9 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from freefall import audio, cli
-from freefall.config import Config
-from freefall.decide import Answer
+from nemo import audio, cli
+from nemo.config import Config
+from nemo.decide import Answer
 
 SPEECH = "private speech"
 

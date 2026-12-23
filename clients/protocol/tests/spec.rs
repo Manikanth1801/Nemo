@@ -1,4 +1,4 @@
-//! The brain side of the protocol against `protocol/freefall-protocol.v1.json`:
+//! The brain side of the protocol against `protocol/nemo-protocol.v1.json`:
 //! every client-to-brain example decodes through `ClientEvent::decode` (for
 //! each of its events) and round-trips, each received type accepts an object
 //! with every property of its schema (the types reject unknown fields, so a
@@ -6,8 +6,8 @@
 
 use std::path::PathBuf;
 
-use freefall_protocol::brain::*;
-use freefall_protocol::{BRAIN_TO_CLIENT, CLIENT_TO_BRAIN};
+use nemo_protocol::brain::*;
+use nemo_protocol::{BRAIN_TO_CLIENT, CLIENT_TO_BRAIN};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::{Map, Value, json};
@@ -15,11 +15,11 @@ use serde_json::{Map, Value, json};
 fn spec() -> Value {
     let mut dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     loop {
-        let p = dir.join("protocol/freefall-protocol.v1.json");
+        let p = dir.join("protocol/nemo-protocol.v1.json");
         if p.is_file() {
             return serde_json::from_str(&std::fs::read_to_string(p).unwrap()).unwrap();
         }
-        assert!(dir.pop(), "protocol/freefall-protocol.v1.json not found");
+        assert!(dir.pop(), "protocol/nemo-protocol.v1.json not found");
     }
 }
 

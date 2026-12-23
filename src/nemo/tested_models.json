@@ -1,0 +1,8 @@
+{
+  "about": "Models that passed the Nemo benchmark (item 395). nemo models marks them 'tested with Nemo'. Add an id only after it passes the benchmark.",
+  "updated": "2026-12-15",
+  "models": {
+    "openrouter": [],
+    "vercel": []
+  }
+}

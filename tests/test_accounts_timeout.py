@@ -7,7 +7,7 @@ import subprocess
 import sys
 import time
 
-from freefall import accounts
+from nemo import accounts
 
 
 def _sleeper(tmp_path, timeout=0.1):

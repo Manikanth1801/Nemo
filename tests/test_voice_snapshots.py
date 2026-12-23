@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from freefall.audio import EnergyVAD, VoicePipeline, voice
+from nemo.audio import EnergyVAD, VoicePipeline, voice
 
 RATE = 16_000
 SPEECH = b"\x00\x20" * 1600

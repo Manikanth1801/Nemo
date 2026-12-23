@@ -11,16 +11,16 @@ import pytest
 pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="Windows backends")
 
 if sys.platform == "win32":
-    from freefall import cli, tray_win
-    from freefall.act import windows as win_input
-    from freefall.act.events import OSEvent
-    from freefall.act.executor import Executor
-    from freefall.capture import backends, exclude_win as ex
-    from freefall.clock import SessionClock
-    from freefall.commands import parse_line
-    from freefall.decide.local import LocalDecider
-    from freefall.safety.gate_win import WindowsSafetyGate
-    from freefall.types import DisplayGeometry, Frame
+    from nemo import cli, tray_win
+    from nemo.act import windows as win_input
+    from nemo.act.events import OSEvent
+    from nemo.act.executor import Executor
+    from nemo.capture import backends, exclude_win as ex
+    from nemo.clock import SessionClock
+    from nemo.commands import parse_line
+    from nemo.decide.local import LocalDecider
+    from nemo.safety.gate_win import WindowsSafetyGate
+    from nemo.types import DisplayGeometry, Frame
 
     NAMES = ex.excluded_names()
 

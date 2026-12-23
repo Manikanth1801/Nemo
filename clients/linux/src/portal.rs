@@ -8,7 +8,7 @@
 //!   as the screencast so absolute pointer positions map to the stream.
 //! - GlobalShortcuts: the stop shortcut (see `monitor`).
 
-use freefall_client_core::privacy::{TargetBinding, WindowInfo};
+use nemo_client_core::privacy::{TargetBinding, WindowInfo};
 
 pub const DESTINATION: &str = "org.freedesktop.portal.Desktop";
 pub const OBJECT: &str = "/org/freedesktop/portal/desktop";

@@ -6,8 +6,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
-from freefall.capture.ring import FrameRing
-from freefall.types import Frame
+from nemo.capture.ring import FrameRing
+from nemo.types import Frame
 
 
 def test_default_wait_wakes_on_push_without_a_poll_timer(monkeypatch):

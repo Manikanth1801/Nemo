@@ -10,7 +10,7 @@ import asyncio
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from freefall.providers._http import _origin, aclose_all, client, post_json, sse_json
+from nemo.providers._http import _origin, aclose_all, client, post_json, sse_json
 
 
 class _Handler(BaseHTTPRequestHandler):
@@ -99,7 +99,7 @@ def test_pooled_client_is_not_reused_across_event_loops():
 
 
 def test_loopback_forms_that_skip_the_proxy():
-    from freefall.config import _is_loopback, ws_proxy
+    from nemo.config import _is_loopback, ws_proxy
 
     # IPv4-mapped IPv6 and a fully qualified "localhost." are this Mac too.
     for host in (

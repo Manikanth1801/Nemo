@@ -1,5 +1,5 @@
 #!/usr/bin/env swift
-// Generate Freefall's macOS AppIcon.icns from the brand Drop geometry.
+// Generate Nemo's macOS AppIcon.icns from the brand Drop geometry.
 // Usage: swift app/scripts/make_icon.swift [output.icns]
 import AppKit
 import CoreGraphics
@@ -97,7 +97,7 @@ func drawIcon(size px: Int) -> NSBitmapImageRep {
     ctx.setLineWidth(max(1.0, s * 0.008))
     ctx.strokePath()
 
-    // Official Freefall DropShape geometry (28x28 box: tip (3,3), tangent (18.43,7.34), circle (16,16) r=9).
+    // Official Nemo DropShape geometry (28x28 box: tip (3,3), tangent (18.43,7.34), circle (16,16) r=9).
     let dropBoxSize = box.width * 0.72
     let dropOrigin = CGPoint(
         x: box.midX - dropBoxSize * 0.50,
@@ -141,7 +141,7 @@ func drawIcon(size px: Int) -> NSBitmapImageRep {
         options: []
     )
 
-    // Signature tilted specular highlight pill (matching assets/freefall-logo-light.png).
+    // Signature tilted specular highlight pill (matching assets/nemo-logo-light.png).
     ctx.saveGState()
     let specCenter = pt(13.6, 13.8)
     ctx.translateBy(x: specCenter.x, y: specCenter.y)
@@ -165,7 +165,7 @@ func drawIcon(size px: Int) -> NSBitmapImageRep {
 }
 
 let fm = FileManager.default
-let tmpDir = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("Freefall-\(ProcessInfo.processInfo.processIdentifier).iconset")
+let tmpDir = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("Nemo-\(ProcessInfo.processInfo.processIdentifier).iconset")
 try? fm.removeItem(at: tmpDir)
 try fm.createDirectory(at: tmpDir, withIntermediateDirectories: true)
 
@@ -193,8 +193,8 @@ guard proc.terminationStatus == 0 else {
     exit(1)
 }
 
-// Keep a 512px preview copy only if FREEFALL_ICON_PREVIEW is set.
-if let preview = ProcessInfo.processInfo.environment["FREEFALL_ICON_PREVIEW"], !preview.isEmpty {
+// Keep a 512px preview copy only if NEMO_ICON_PREVIEW is set.
+if let preview = ProcessInfo.processInfo.environment["NEMO_ICON_PREVIEW"], !preview.isEmpty {
     try? fm.removeItem(atPath: preview)
     try fm.copyItem(at: tmpDir.appendingPathComponent("icon_512x512.png"), to: URL(fileURLWithPath: preview))
 }

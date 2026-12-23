@@ -1,6 +1,6 @@
 # Benchmarks
 
-How long Freefall takes from the moment you stop talking to what you see: feedback, the first action and the first written answer. Everything here runs offline with no model, no network and no real input, so anyone can rerun it.
+How long Nemo takes from the moment you stop talking to what you see: feedback, the first action and the first written answer. Everything here runs offline with no model, no network and no real input, so anyone can rerun it.
 
 ```sh
 make bench-speed                                   # the speed tables

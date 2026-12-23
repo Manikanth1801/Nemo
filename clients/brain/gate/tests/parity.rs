@@ -24,10 +24,10 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 
 use fancy_regex::Regex;
-use freefall_gate::keys::reported_name;
-use freefall_gate::pattern::{Flags, translate};
-use freefall_gate::pyclass;
-use freefall_gate::{Action, Command, Platform, Rules, Verdict, deny_text, normalize_for_deny, windows_deny_text};
+use nemo_gate::keys::reported_name;
+use nemo_gate::pattern::{Flags, translate};
+use nemo_gate::pyclass;
+use nemo_gate::{Action, Command, Platform, Rules, Verdict, deny_text, normalize_for_deny, windows_deny_text};
 use serde_json::{Value, json};
 
 /// `tests/pending_rust.json`: rule cases (by input) and texts where Python

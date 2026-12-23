@@ -1,4 +1,4 @@
-from freefall.commands import Command, LineParser, Rejected, parse_all, parse_line
+from nemo.commands import Command, LineParser, Rejected, parse_all, parse_line
 
 
 def cmd(line, **kw):

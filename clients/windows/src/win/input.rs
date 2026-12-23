@@ -8,10 +8,10 @@
 
 use std::time::Duration;
 
-use freefall_client_core::backend::Input;
-use freefall_client_core::plan::{Held, PlannedEvent};
-use freefall_client_core::privacy::TargetBinding;
-use freefall_client_core::protocol::Mode;
+use nemo_client_core::backend::Input;
+use nemo_client_core::plan::{Held, PlannedEvent};
+use nemo_client_core::privacy::TargetBinding;
+use nemo_client_core::protocol::Mode;
 use windows::Win32::Foundation::{HWND, LPARAM, POINT, WPARAM};
 use windows::Win32::Graphics::Gdi::ScreenToClient;
 use windows::Win32::UI::Input::KeyboardAndMouse::{

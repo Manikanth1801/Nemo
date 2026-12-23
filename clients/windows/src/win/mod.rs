@@ -8,8 +8,8 @@ pub mod jpeg;
 pub mod monitor;
 pub mod probe;
 
-use freefall_client_core::backend::Backends;
-use freefall_client_core::privacy::TargetBinding;
+use nemo_client_core::backend::Backends;
+use nemo_client_core::privacy::TargetBinding;
 use windows::Win32::System::Com::{COINIT_MULTITHREADED, CoInitializeEx};
 use windows::Win32::UI::HiDpi::{DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2, SetProcessDpiAwarenessContext};
 

@@ -13,7 +13,7 @@ Rust clients report text fields as "field": a click on one left focus unknown.
 
 import pytest
 
-from freefall.decide.local import risky
+from nemo.decide.local import risky
 
 from test_gate_round3 import DELETE, FIELD, REPORT, SEARCH, el, lag, run
 

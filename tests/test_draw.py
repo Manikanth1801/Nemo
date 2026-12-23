@@ -12,9 +12,9 @@ from contextlib import asynccontextmanager
 
 import pytest
 
-from freefall import draw
-from freefall.brain.prompt import DRAW_SECTION, DRAW_VISIBLE_NOTE, GUIDE_PROMPT, GUIDE_PROMPT_V1, system_prompt
-from freefall.commands import (
+from nemo import draw
+from nemo.brain.prompt import DRAW_SECTION, DRAW_VISIBLE_NOTE, GUIDE_PROMPT, GUIDE_PROMPT_V1, system_prompt
+from nemo.commands import (
     ELEMENT_REF_VERBS,
     GUIDE_VERBS,
     MUTATING,
@@ -24,9 +24,9 @@ from freefall.commands import (
     Rejected,
     parse_line,
 )
-from freefall.config import Config
-from freefall.providers.fake import FakeProvider
-from freefall.server import Hub
+from nemo.config import Config
+from nemo.providers.fake import FakeProvider
+from nemo.server import Hub
 
 from brain_host import as_brain_host
 from test_elements import FIELD, RESULT, SEARCH, SEND, W, H, payload, table
@@ -234,7 +234,7 @@ def test_no_system_marks_and_no_invisible_colours():
     for icon in ("apple.logo", "applelogo"):
         r = cmd(f'label 5 5 "x" icon={icon}')
         assert isinstance(r, Rejected) and "not allowed" in r.reason
-    assert cmd('label 5 5 "x" icon=lock.fill').args["icon"] == "lock.fill"  # carries the Freefall mark
+    assert cmd('label 5 5 "x" icon=lock.fill').args["icon"] == "lock.fill"  # carries the Nemo mark
     r = cmd("box 1 1 5 5 color=#ff000010")
     assert isinstance(r, Rejected) and "nearly invisible" in r.reason
     assert cmd("box 1 1 5 5 color=#ff000040").args["color"] == "#ff000040"
@@ -256,7 +256,7 @@ def test_kept_slots_free_when_dismissed_or_refused():
 def test_repeated_draw_feedback_is_dropped():
     from types import SimpleNamespace
 
-    from freefall.brain.loop import Brain
+    from nemo.brain.loop import Brain
 
     b = SimpleNamespace(feedback=[], draw_budget=draw.DrawBudget())
     for _ in range(8):  # a window dragged: the client settles, but a repeat must not stack
@@ -270,7 +270,7 @@ def test_repeated_draw_feedback_is_dropped():
     Brain.draw_event(b, "dismissed", ["k"], "user")
     assert not b.draw_budget.kept
 
-    from freefall.server.session import Session
+    from nemo.server.session import Session
 
     s = SimpleNamespace(planning=None, draw_notes=[])
     for _ in range(5):  # between tasks: the next task's hints hold it once
@@ -336,7 +336,7 @@ def test_guide_answers_in_writing_and_draws(monkeypatch):
             "pen 10 40 30 0 speed=fast\n",
         ]
     )
-    monkeypatch.setattr("freefall.server.session.get_provider", lambda *_: planner)
+    monkeypatch.setattr("nemo.server.session.get_provider", lambda *_: planner)
 
     async def run():
         async with client() as (ws, s):
@@ -363,7 +363,7 @@ def test_guide_answers_in_writing_and_draws(monkeypatch):
 def test_a_client_without_draw_gets_only_v1_lines(monkeypatch):
     as_brain_host(monkeypatch, "macos")
     planner = FakeProvider(script=['box 4 10 80 16 "Here"\ncircle 40 18 12\nsay "done"\n'])
-    monkeypatch.setattr("freefall.server.session.get_provider", lambda *_: planner)
+    monkeypatch.setattr("nemo.server.session.get_provider", lambda *_: planner)
 
     async def run():
         async with client(capabilities=("ax.query",), target=None) as (ws, s):
@@ -380,7 +380,7 @@ def test_a_client_without_draw_gets_only_v1_lines(monkeypatch):
 def test_a_refused_drawing_does_not_stop_the_run(monkeypatch):
     as_brain_host(monkeypatch, "macos")
     planner = FakeProvider(script=['box 4 10 80 16 "Password"\nbox 4 40 20 20\nsay "ok"\n'])
-    monkeypatch.setattr("freefall.server.session.get_provider", lambda *_: planner)
+    monkeypatch.setattr("nemo.server.session.get_provider", lambda *_: planner)
 
     async def run():
         async with client(target=None) as (ws, s):
@@ -397,7 +397,7 @@ def test_a_refused_drawing_does_not_stop_the_run(monkeypatch):
 def test_over_the_limit_lines_never_reach_the_client(monkeypatch):
     as_brain_host(monkeypatch, "macos")
     planner = FakeProvider(script=["".join(f"box 1 1 5 5 @k{i} keep\n" for i in range(10)) + 'say "ok"\n'])
-    monkeypatch.setattr("freefall.server.session.get_provider", lambda *_: planner)
+    monkeypatch.setattr("nemo.server.session.get_provider", lambda *_: planner)
 
     async def run():
         async with client(target=None) as (ws, s):
@@ -416,7 +416,7 @@ async def draw_event(ws, **data):
 def test_draw_events_become_feedback(monkeypatch):
     as_brain_host(monkeypatch, "macos")
     planner = FakeProvider(script=["box 4 10 80 16 @a keep\ninspect 0 0 10 10\n", 'say "ok"\n'])
-    monkeypatch.setattr("freefall.server.session.get_provider", lambda *_: planner)
+    monkeypatch.setattr("nemo.server.session.get_provider", lambda *_: planner)
 
     async def run():
         async with client(target=None) as (ws, s):

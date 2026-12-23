@@ -7,14 +7,14 @@ from types import SimpleNamespace
 import pytest
 from PIL import Image
 
-from freefall import cli, providers
-from freefall.act import backend
-from freefall.act.quartz import DryRunBackend
-from freefall.capture import backends, displays
-from freefall.config import Config
-from freefall.providers.fake import FakeProvider
-from freefall.telemetry import read_run
-from freefall.types import DisplayGeometry
+from nemo import cli, providers
+from nemo.act import backend
+from nemo.act.quartz import DryRunBackend
+from nemo.capture import backends, displays
+from nemo.config import Config
+from nemo.providers.fake import FakeProvider
+from nemo.telemetry import read_run
+from nemo.types import DisplayGeometry
 
 
 @pytest.mark.parametrize("when", ["startup", "between turns", "during turn"])

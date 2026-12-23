@@ -4,7 +4,7 @@ import asyncio
 
 import pytest
 
-from freefall.types import DisplayGeometry, Frame
+from nemo.types import DisplayGeometry, Frame
 
 from test_guide import guide_brain
 from brain_host import as_brain_host

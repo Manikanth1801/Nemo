@@ -22,7 +22,7 @@ SECRET = "hunter2-not-for-the-model"
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("status")
-    p.add_argument("--name", default="freefall-fixture")
+    p.add_argument("--name", default="nemo-fixture")
     p.add_argument("--color", default="#2050c0")
     p.add_argument("--at", nargs=2, type=int, default=[100, 100])
     a = p.parse_args()
@@ -45,7 +45,7 @@ def main():
             json.dump(state, f)
         os.replace(tmp, a.status)
 
-    win = Gtk.Window(title=f"Freefall Fixture {a.name}")
+    win = Gtk.Window(title=f"Nemo Fixture {a.name}")
     win.set_default_size(400, 300)
     win.move(*a.at)
     box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)

@@ -1,8 +1,8 @@
 //! Key names: the canonical names the brain plans with, their aliases, and
-//! `cmd+shift+t` combos. Port of `freefall/act/keys.py` (names only;
+//! `cmd+shift+t` combos. Port of `nemo/act/keys.py` (names only;
 //! the macOS key codes stay with the clients).
 
-use freefall_pycompat::text::{len, lower, strip};
+use nemo_pycompat::text::{len, lower, strip};
 
 /// Every canonical key name (the keys of `KEY_CODES` in keys.py).
 pub const KEY_NAMES: &[&str] = &[

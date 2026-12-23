@@ -14,13 +14,13 @@
 # account can read (mode 600, in Application Support below), so a program
 # running as you can read it too. It is not a Developer ID: builds signed with
 # it run only here. Remove it with:
-#   security delete-keychain ~/Library/Keychains/freefall-signing.keychain-db
-#   rm "$HOME/Library/Application Support/Freefall/signing-keychain.pass"
+#   security delete-keychain ~/Library/Keychains/nemo-signing.keychain-db
+#   rm "$HOME/Library/Application Support/Nemo/signing-keychain.pass"
 set -eu
 
-NAME="Freefall Local Signing"
-KC="$HOME/Library/Keychains/freefall-signing.keychain-db"
-SUPPORT="$HOME/Library/Application Support/Freefall"
+NAME="Nemo Local Signing"
+KC="$HOME/Library/Keychains/nemo-signing.keychain-db"
+SUPPORT="$HOME/Library/Application Support/Nemo"
 PASSFILE="$SUPPORT/signing-keychain.pass"
 
 identity() { security find-certificate -c "$NAME" -Z "$KC" 2>/dev/null | awk '/SHA-1/{print $3; exit}'; }

@@ -1,7 +1,7 @@
 //! Process identity on Linux: a pid plus its start time from /proc, so a
 //! reused pid never passes as the bound target.
 
-use freefall_client_core::privacy::ProcessProbe;
+use nemo_client_core::privacy::ProcessProbe;
 
 /// Field 22 (starttime, clock ticks since boot) of /proc/<pid>/stat. The
 /// command name (field 2) is in parentheses and may hold spaces or ')', so

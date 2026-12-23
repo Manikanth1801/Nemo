@@ -10,11 +10,11 @@ from pathlib import Path
 
 import pytest
 
-from freefall import config as config_mod
-from freefall.config import Config, load_config
-from freefall.providers import claude_code as cc
-from freefall.providers import get_provider
-from freefall.providers.base import Frame, Message, ProviderError
+from nemo import config as config_mod
+from nemo.config import Config, load_config
+from nemo.providers import claude_code as cc
+from nemo.providers import get_provider
+from nemo.providers.base import Frame, Message, ProviderError
 
 STUB = r"""
 import json, os, sys, time
@@ -231,10 +231,10 @@ def test_missing_cli_is_a_clear_error():
     ['provider = "claude-code:haiku"', 'claude_code_bin = "/evil/claude"', 'claude-code-bin = "/evil/claude"'],
 )
 def test_cwd_config_cannot_select_the_provider_or_its_binary(monkeypatch, tmp_path, line):
-    for var in ("FREEFALL_PROVIDER", "FREEFALL_CLAUDE_CODE_BIN"):
+    for var in ("NEMO_PROVIDER", "NEMO_CLAUDE_CODE_BIN"):
         monkeypatch.delenv(var, raising=False)
     monkeypatch.chdir(tmp_path)
-    Path("freefall.toml").write_text(line, encoding="utf-8")
+    Path("nemo.toml").write_text(line, encoding="utf-8")
     monkeypatch.setattr(config_mod, "CONFIG_PATHS", [config_mod.CWD_CONFIG])
     cfg = load_config()
     assert cfg.provider == Config().provider

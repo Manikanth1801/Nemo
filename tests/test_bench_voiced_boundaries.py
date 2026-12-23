@@ -2,7 +2,7 @@ import struct
 
 import pytest
 
-from freefall.bench_live import voiced_span
+from nemo.bench_live import voiced_span
 
 
 @pytest.mark.parametrize(("rate", "samples"), [(1000, 21), (20, 1)])

@@ -11,10 +11,10 @@ use std::rc::Rc;
 use std::sync::mpsc::Sender;
 use std::time::Duration;
 
-use freefall_client_core::backend::{Capture, Frame, Input};
-use freefall_client_core::plan::PlannedEvent;
-use freefall_client_core::privacy::{CapturePlan, TargetBinding, WindowInfo};
-use freefall_client_core::protocol::{DisplayInfo, Mode};
+use nemo_client_core::backend::{Capture, Frame, Input};
+use nemo_client_core::plan::PlannedEvent;
+use nemo_client_core::privacy::{CapturePlan, TargetBinding, WindowInfo};
+use nemo_client_core::protocol::{DisplayInfo, Mode};
 use zbus::blocking::Connection;
 use zbus::proxy::CacheProperties;
 use zbus::zvariant::{ObjectPath, OwnedFd, OwnedObjectPath, OwnedValue, Value};
@@ -54,7 +54,7 @@ impl Portal {
 
     fn token(&mut self) -> String {
         self.tokens += 1;
-        format!("freefall_{}_{}", std::process::id(), self.tokens)
+        format!("nemo_{}_{}", std::process::id(), self.tokens)
     }
 
     /// Call a portal method that answers through a Request object, and wait
@@ -90,7 +90,7 @@ impl Portal {
         let mut responses = proxy.receive_signal("Response").map_err(e)?;
         let (answer, answered) = std::sync::mpsc::channel();
         std::thread::Builder::new()
-            .name("freefall-portal-response".into())
+            .name("nemo-portal-response".into())
             .spawn(move || {
                 let _ = answer.send(responses.next());
             })
@@ -479,7 +479,7 @@ pub fn start_shortcut_monitor(tx: Sender<monitor::Signal>) -> Result<(), String>
     let mut o = Options::new();
     o.insert("handle_token", Value::from(token.as_str()));
     let mut props: HashMap<&str, Value> = HashMap::new();
-    props.insert("description", Value::from("Stop Freefall (everything it is doing)"));
+    props.insert("description", Value::from("Stop Nemo (everything it is doing)"));
     props.insert("preferred_trigger", Value::from(monitor::STOP_SHORTCUT_TRIGGER));
     let shortcuts = vec![(monitor::STOP_SHORTCUT_ID, props)];
     let results = p.request(
@@ -503,7 +503,7 @@ pub fn start_shortcut_monitor(tx: Sender<monitor::Signal>) -> Result<(), String>
         .map_err(e)?;
     let activated = proxy.receive_signal("Activated").map_err(e)?;
     std::thread::Builder::new()
-        .name("freefall-stop-shortcut".into())
+        .name("nemo-stop-shortcut".into())
         .spawn(move || {
             let _keep = (p, session.clone());
             for msg in activated {

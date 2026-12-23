@@ -72,8 +72,8 @@ def _no_real_windows_desktop(monkeypatch):
     must not depend on what happens to be open; they patch these to choose."""
     if sys.platform != "win32":
         return
-    from freefall.capture import exclude_win
-    from freefall.safety import gate_win
+    from nemo.capture import exclude_win
+    from nemo.safety import gate_win
 
     monkeypatch.setattr(exclude_win, "list_windows", lambda: [])
     monkeypatch.setattr(exclude_win, "exe_at_point", lambda x, y: "fixture.exe")
@@ -107,8 +107,8 @@ GATE_TESTS = ("tests/test_gate_", "tests/test_hold_", "tests/test_safety_tasks_c
 def _tests_do_not_depend_on_the_host(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch):
     import brain_host
 
-    from freefall.safety import gate
-    from freefall.safety.gate import SafetyGate
+    from nemo.safety import gate
+    from nemo.safety.gate import SafetyGate
 
     gate_test = request.node.nodeid.replace("\\", "/").startswith(GATE_TESTS)
     if gate_test:

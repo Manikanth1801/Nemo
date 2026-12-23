@@ -1,5 +1,5 @@
 [package]
-name = "freefall-pycompat"
+name = "nemo-pycompat"
 description = "How Python str and re read characters, for the Rust brain: generated character tables and a pattern translator for fancy-regex"
 version.workspace = true
 edition.workspace = true

@@ -60,7 +60,7 @@ impl PipeWireFrames {
         let (ready_tx, ready_rx) = std::sync::mpsc::channel::<Result<(), String>>();
         let shared = latest.clone();
         std::thread::Builder::new()
-            .name("freefall-pipewire".into())
+            .name("nemo-pipewire".into())
             .spawn(move || {
                 let fail = |tx: &std::sync::mpsc::Sender<Result<(), String>>, e: pw::Error| {
                     let _ = tx.send(Err(format!("pipewire: {e}")));
@@ -80,7 +80,7 @@ impl PipeWireFrames {
                 };
                 let stream = match pw::stream::StreamBox::new(
                     &core,
-                    "freefall-capture",
+                    "nemo-capture",
                     properties! {
                         *pw::keys::MEDIA_TYPE => "Video",
                         *pw::keys::MEDIA_CATEGORY => "Capture",

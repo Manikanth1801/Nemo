@@ -1,6 +1,6 @@
 [package]
-name = "freefall-linux"
-description = "Freefall client for Linux (X11 and Wayland)"
+name = "nemo-linux"
+description = "Nemo client for Linux (X11 and Wayland)"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -8,7 +8,7 @@ license.workspace = true
 publish.workspace = true
 
 [[bin]]
-name = "freefall-linux"
+name = "nemo-linux"
 path = "src/main.rs"
 
 [features]
@@ -18,7 +18,7 @@ path = "src/main.rs"
 pipewire = ["dep:pipewire"]
 
 [dependencies]
-freefall-client-core.workspace = true
+nemo-client-core.workspace = true
 # Pure Rust JPEG encoder (no C library), used on every OS so it is tested on macOS.
 jpeg-encoder = "=0.6.1"
 

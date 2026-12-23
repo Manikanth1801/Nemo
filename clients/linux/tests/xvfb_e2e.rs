@@ -1,7 +1,7 @@
 //! The real Linux backends against Xvfb, at-spi2-core and two GTK fixture
 //! windows (one the target, one another app stacked over it). Run by
 //! `clients/linux/scripts/e2e.sh`, which starts all of that on a Linux
-//! machine (CI: ubuntu-latest). Skipped unless FREEFALL_LINUX_E2E=1, and
+//! machine (CI: ubuntu-latest). Skipped unless NEMO_LINUX_E2E=1, and
 //! compiled only on Linux.
 //!
 //! Everything happens on the virtual X server: nothing on a real screen is
@@ -14,24 +14,24 @@ use std::path::PathBuf;
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
-use freefall_client_core::backend::{Accessibility, AxAction, Capture, Input};
-use freefall_client_core::plan::PlannedEvent;
-use freefall_client_core::privacy::{CaptureScope, ProcessProbe, TargetBinding, element_table, plan_capture};
-use freefall_client_core::protocol::Mode;
-use freefall_client_core::runner::{self, Args, FAKE_TARGET, RunHooks};
-use freefall_client_core::safety::{EVENT_TAG, UserEventKind};
-use freefall_linux::atspi_dbus::DbusSource;
-use freefall_linux::ax::AtspiAx;
-use freefall_linux::monitor::ChannelMonitor;
-use freefall_linux::proc::ProcProbe;
-use freefall_linux::x11::{X11, X11Capture, XTestInput, start_monitor};
+use nemo_client_core::backend::{Accessibility, AxAction, Capture, Input};
+use nemo_client_core::plan::PlannedEvent;
+use nemo_client_core::privacy::{CaptureScope, ProcessProbe, TargetBinding, element_table, plan_capture};
+use nemo_client_core::protocol::Mode;
+use nemo_client_core::runner::{self, Args, FAKE_TARGET, RunHooks};
+use nemo_client_core::safety::{EVENT_TAG, UserEventKind};
+use nemo_linux::atspi_dbus::DbusSource;
+use nemo_linux::ax::AtspiAx;
+use nemo_linux::monitor::ChannelMonitor;
+use nemo_linux::proc::ProcProbe;
+use nemo_linux::x11::{X11, X11Capture, XTestInput, start_monitor};
 use serde_json::Value;
 
 fn enabled() -> bool {
-    if std::env::var("FREEFALL_LINUX_E2E").as_deref() == Ok("1") {
+    if std::env::var("NEMO_LINUX_E2E").as_deref() == Ok("1") {
         return true;
     }
-    eprintln!("skipped: run clients/linux/scripts/e2e.sh (sets FREEFALL_LINUX_E2E=1)");
+    eprintln!("skipped: run clients/linux/scripts/e2e.sh (sets NEMO_LINUX_E2E=1)");
     false
 }
 
@@ -68,8 +68,8 @@ fn xvfb_end_to_end() {
     if !enabled() {
         return;
     }
-    let target = binding("FREEFALL_FIXTURE_STATUS");
-    let other = binding("FREEFALL_OTHER_STATUS");
+    let target = binding("NEMO_FIXTURE_STATUS");
+    let other = binding("NEMO_OTHER_STATUS");
 
     // 1. Window list: both fixtures, owned by pid plus start time.
     let x = X11::connect().unwrap();
@@ -105,7 +105,7 @@ fn xvfb_end_to_end() {
     let scope = CaptureScope::Private {
         display: 1,
         binding: target,
-        name: "freefall-fixture".into(),
+        name: "nemo-fixture".into(),
     };
     let mut private = X11Capture::new(X11::connect().unwrap(), Some(target)).unwrap();
     // The target's window counts only once Damage reports the app redrew it
@@ -151,20 +151,20 @@ fn xvfb_end_to_end() {
     // 5. Background mode acts through AT-SPI without the pointer.
     let el = |t: &str| table.iter().find(|e| e.title.as_deref() == Some(t)).unwrap().clone();
     assert_eq!(ax.act(target, &el("Press me"), &AxAction::Press), Ok("ax-press"));
-    wait_for("the press", || status("FREEFALL_FIXTURE_STATUS")["pressed"] == 1);
+    wait_for("the press", || status("NEMO_FIXTURE_STATUS")["pressed"] == 1);
     assert_eq!(ax.act(target, &el("Name"), &AxAction::Focus), Ok("ax-focus"));
     assert_eq!(
         ax.act(target, &el("Name"), &AxAction::Insert("Ada".into())),
         Ok("ax-insert")
     );
     wait_for("the text", || {
-        status("FREEFALL_FIXTURE_STATUS")["name"]
+        status("NEMO_FIXTURE_STATUS")["name"]
             .as_str()
             .unwrap_or("")
             .contains("Ada")
     });
     assert_eq!(
-        status("FREEFALL_OTHER_STATUS")["pressed"],
+        status("NEMO_OTHER_STATUS")["pressed"],
         0,
         "the other app was not touched"
     );
@@ -192,9 +192,9 @@ fn xvfb_end_to_end() {
     );
 
     // 7. The whole client against the real brain (fake model), Private mode.
-    if let Ok(python) = std::env::var("FREEFALL_PYTHON") {
+    if let Ok(python) = std::env::var("NEMO_PYTHON") {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join("..");
-        let fixture = PathBuf::from(std::env::var_os("FREEFALL_FIXTURE_STATUS").unwrap());
+        let fixture = PathBuf::from(std::env::var_os("NEMO_FIXTURE_STATUS").unwrap());
         let data = fixture.parent().unwrap().join("brain");
         std::fs::create_dir_all(&data).unwrap();
         let mut brain = Command::new(python)
@@ -210,7 +210,7 @@ fn xvfb_end_to_end() {
             .read_line(&mut line)
             .unwrap();
         let port = line.trim().strip_prefix("PORT ").unwrap().to_string();
-        let real = freefall_linux::real_backends(Mode::DryRun, Some("freefall-fixture")).unwrap_or_else(|err| {
+        let real = nemo_linux::real_backends(Mode::DryRun, Some("nemo-fixture")).unwrap_or_else(|err| {
             let x11 = X11::connect().unwrap().candidates(&ProcProbe);
             let atspi = DbusSource::connect().map(|mut d| d.app_names()).unwrap_or_default();
             panic!("{err}\nX11 candidates: {x11:?}\nAT-SPI apps: {atspi:?}")
@@ -220,17 +220,17 @@ fn xvfb_end_to_end() {
             brain: format!("ws://127.0.0.1:{port}/v1/session"),
             text: Some("show me a dry run".into()),
             mode: Mode::DryRun,
-            private: Some("freefall-fixture".into()),
+            private: Some("nemo-fixture".into()),
             fake: false,
             seconds: 20,
         };
         assert!(real.monitor.is_some(), "the XInput2 monitor started");
-        let monitor = freefall_linux::require_monitor(Mode::DryRun, real.monitor).unwrap();
+        let monitor = nemo_linux::require_monitor(Mode::DryRun, real.monitor).unwrap();
         let hooks = RunHooks {
             target: real.target.unwrap_or(FAKE_TARGET),
-            user_events: freefall_linux::user_monitor(monitor),
+            user_events: nemo_linux::user_monitor(monitor),
         };
-        let out = runner::run_with(freefall_linux::CLIENT_NAME, &args, real.backends, hooks).unwrap();
+        let out = runner::run_with(nemo_linux::CLIENT_NAME, &args, real.backends, hooks).unwrap();
         drop(brain.stdin.take());
         let _ = brain.wait();
         assert!(out[0].starts_with("session "), "{out:?}");

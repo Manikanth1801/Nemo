@@ -17,11 +17,11 @@ import pytest
 from websockets.exceptions import ConnectionClosedOK
 from websockets.frames import Close
 
-from freefall.commands import Command, parse_line
-from freefall.config import Config
-from freefall.providers import _http
-from freefall.providers.base import Frame, Message, Provider, ProviderError, ToolSpec
-from freefall.providers.gemini_computer_use import (
+from nemo.commands import Command, parse_line
+from nemo.config import Config
+from nemo.providers import _http
+from nemo.providers.base import Frame, Message, Provider, ProviderError, ToolSpec
+from nemo.providers.gemini_computer_use import (
     DEFAULT_ENVIRONMENT,
     DEFAULT_MODEL as CU_DEFAULT_MODEL,
     GeminiComputerUseProvider,
@@ -33,7 +33,7 @@ from freefall.providers.gemini_computer_use import (
     denormalize_point,
     normalize_gemini_key,
 )
-from freefall.providers.gemini_live import (
+from nemo.providers.gemini_live import (
     DEFAULT_MODEL as LIVE_DEFAULT_MODEL,
     RESUMPTION_HANDLE_TTL_S,
     GeminiLiveProvider,
@@ -204,12 +204,12 @@ def test_grid_denormalize_points_and_bounds():
         ),
         (
             "type",
-            {"x": 500, "y": 100, "text": "Freefall", "clear_before_typing": True},
+            {"x": 500, "y": 100, "text": "Nemo", "clear_before_typing": True},
             [
                 "click 640 80",
                 "press ctrl+a" if sys.platform == "win32" else "press cmd+a",
                 "press delete",
-                'type "Freefall"',
+                'type "Nemo"',
             ],
         ),
         ("press_key", {"key": "Enter"}, ["press return"]),
@@ -349,7 +349,7 @@ def test_computer_use_stream_sse_and_request_shape():
                                     {
                                         "functionCall": {
                                             "name": "type",
-                                            "args": {"text": "Freefall", "press_enter": True},
+                                            "args": {"text": "Nemo", "press_enter": True},
                                         }
                                     },
                                     {
@@ -381,7 +381,7 @@ def test_computer_use_stream_sse_and_request_shape():
         chunks = [
             chunk
             async for chunk in provider.stream(
-                [Message("system", "Act safely."), Message("user", "Search for Freefall")],
+                [Message("system", "Act safely."), Message("user", "Search for Nemo")],
                 images=[FRAME_1440],
                 tools=[ToolSpec("yield_to_user", "Ask human")],
                 max_tokens=512,
@@ -415,7 +415,7 @@ def test_computer_use_stream_sse_and_request_shape():
     assert "Internal reasoning" not in joined
     lines = [ln for ln in joined.splitlines() if ln.strip()]
     assert lines[0] == "click 720 225"
-    assert lines[1] == 'type "Freefall"'
+    assert lines[1] == 'type "Nemo"'
     assert lines[2] == "press return"
     assert lines[3].startswith('say "Unsupported Gemini action teleport_cursor')
 
@@ -521,8 +521,8 @@ def test_live_paces_planner_images_before_the_prompt(mode):
             pass
 
     with (
-        patch("freefall.providers.gemini_live.connect") as connect,
-        patch("freefall.providers.gemini_live.asyncio.sleep", side_effect=clock.advance),
+        patch("nemo.providers.gemini_live.connect") as connect,
+        patch("nemo.providers.gemini_live.asyncio.sleep", side_effect=clock.advance),
     ):
         connect.return_value.__aenter__.return_value = ws
         asyncio.run(run())
@@ -592,7 +592,7 @@ def test_live_stream_audio_frames_rate_limit_and_transcription():
             on_audio=audio_received.append,
             clock=clock,
         )
-        with patch("freefall.providers.gemini_live.connect") as mock_connect:
+        with patch("nemo.providers.gemini_live.connect") as mock_connect:
             mock_connect.return_value.__aenter__.return_value = ws
             # Pass 3 frames with pace_images=False at identical clock time -> 1 sent, 2 dropped (<= 1 fps).
             out = [
@@ -634,7 +634,7 @@ def test_live_frame_rate_cap_allows_after_one_second():
 
     async def _run():
         provider = GeminiLiveProvider(api_key="k", clock=clock)
-        with patch("freefall.providers.gemini_live.connect") as mock_connect:
+        with patch("nemo.providers.gemini_live.connect") as mock_connect:
             mock_connect.return_value.__aenter__.return_value = ws
             async with provider.open_session() as session:
                 assert await session.send_frame(FRAME_1280) is True
@@ -664,7 +664,7 @@ def test_live_server_barge_in_and_tool_cancellation():
             api_key="k",
             on_interrupt=lambda: interrupted_flags.append(True),
         )
-        with patch("freefall.providers.gemini_live.connect") as mock_connect:
+        with patch("nemo.providers.gemini_live.connect") as mock_connect:
             mock_connect.return_value.__aenter__.return_value = ws
             out = [delta async for delta in provider.stream([Message("user", "go")])]
         return provider, out
@@ -692,7 +692,7 @@ def test_live_client_barge_in_cancel():
 
     async def _run():
         provider = GeminiLiveProvider(api_key="k")
-        with patch("freefall.providers.gemini_live.connect") as mock_connect:
+        with patch("nemo.providers.gemini_live.connect") as mock_connect:
             mock_connect.return_value.__aenter__.return_value = ws
             out: list[str] = []
             async for delta in provider.stream([Message("user", "talk")]):
@@ -738,7 +738,7 @@ def test_live_session_resumption_on_goaway_and_socket_drop():
 
     async def _run():
         provider = GeminiLiveProvider(api_key="k", clock=clock)
-        with patch("freefall.providers.gemini_live.connect", side_effect=[cm1, cm2]):
+        with patch("nemo.providers.gemini_live.connect", side_effect=[cm1, cm2]):
             out = [delta async for delta in provider.stream([Message("user", "keep going")])]
         return provider, out
 
@@ -810,7 +810,7 @@ def test_live_ws_closed_includes_redacted_reason():
 
     async def _run():
         provider = GeminiLiveProvider(api_key="AIzaSySecretValue12345678901234567890")
-        with patch("freefall.providers.gemini_live.connect") as mock_connect:
+        with patch("nemo.providers.gemini_live.connect") as mock_connect:
             mock_connect.return_value.__aenter__.return_value = ws
             with pytest.raises(ProviderError) as exc_info:
                 async with provider.open_session():
@@ -843,7 +843,7 @@ def test_live_failed_goaway_rotation_closes_socket_and_raises():
 
     async def _run():
         provider = GeminiLiveProvider(api_key="k")
-        with patch("freefall.providers.gemini_live.connect", side_effect=[first, second]):
+        with patch("nemo.providers.gemini_live.connect", side_effect=[first, second]):
             async with provider.open_session() as session:
                 await session.recv_message()  # sessionResumptionUpdate
                 await session.recv_message()  # goAway
@@ -866,7 +866,7 @@ def test_live_setup_timeout_closes_socket_and_raises_provider_error():
     async def _run():
         provider = GeminiLiveProvider(api_key="k", config=LiveSessionConfig(recv_timeout_s=0.05))
         session = provider.open_session()
-        with patch("freefall.providers.gemini_live.connect", return_value=cm):
+        with patch("nemo.providers.gemini_live.connect", return_value=cm):
             with pytest.raises(ProviderError, match="timed out"):
                 await session.connect()
         assert cm.__aexit__.await_count == 1

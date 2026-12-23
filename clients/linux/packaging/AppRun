@@ -1,21 +1,21 @@
 #!/bin/sh
-# Freefall AppImage entry point.
+# Nemo AppImage entry point.
 #
-#   Freefall.AppImage [client flags]   start the brain on 127.0.0.1:8765 if
+#   Nemo.AppImage [client flags]   start the brain on 127.0.0.1:8765 if
 #                                      none is running, then the client
-#   Freefall.AppImage brain [flags]    run only the brain (loopback)
-#   Freefall.AppImage client [flags]   run only the client
+#   Nemo.AppImage brain [flags]    run only the brain (loopback)
+#   Nemo.AppImage client [flags]   run only the client
 #
-# Client flags: freefall-linux --help. Dry-run is the default mode; full
+# Client flags: nemo-linux --help. Dry-run is the default mode; full
 # screen is the default capture, --private NAME binds one app instead.
 set -eu
 HERE="$(dirname "$(readlink -f "$0")")"
 PY="$HERE/python/bin/python3"
-CLIENT="$HERE/usr/bin/freefall-linux"
+CLIENT="$HERE/usr/bin/nemo-linux"
 export PYTHONNOUSERSITE=1
 
 brain() {
-  exec "$PY" -I -c 'import sys; from freefall.cli import main; sys.argv[0] = "freefall-brain"; sys.exit(main())' serve --host 127.0.0.1 "$@"
+  exec "$PY" -I -c 'import sys; from nemo.cli import main; sys.argv[0] = "nemo-brain"; sys.exit(main())' serve --host 127.0.0.1 "$@"
 }
 
 listening() {

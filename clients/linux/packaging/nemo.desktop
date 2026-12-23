@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Nemo
+Comment=Open-source computer-use agent: full screen by default, Private mode for one app
+Exec=nemo
+Icon=nemo
+Terminal=true
+Categories=Utility;

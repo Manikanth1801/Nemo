@@ -20,13 +20,13 @@ from PIL import Image
 from websockets.asyncio.client import unix_connect
 from websockets.asyncio.server import unix_serve
 
-from freefall.cli import _key_vendor, chatgpt_plan_check
-from freefall.config import Config
-from freefall.providers import chatgpt, get_provider
-from freefall.providers.base import Message, ProviderError
-from freefall.server import Hub
-from freefall.server.session import HEADER
-from freefall.types import Frame
+from nemo.cli import _key_vendor, chatgpt_plan_check
+from nemo.config import Config
+from nemo.providers import chatgpt, get_provider
+from nemo.providers.base import Message, ProviderError
+from nemo.server import Hub
+from nemo.server.session import HEADER
+from nemo.types import Frame
 
 STUB = Path(__file__).with_name("codex_stub.py")
 MSGS = [Message("system", "SYSTEM PROMPT"), Message("user", "Task: open a new Safari tab")]
@@ -47,7 +47,7 @@ def _ignore_real_codex_install(monkeypatch):
 
 @pytest.fixture
 def codex(tmp_path, monkeypatch):
-    """A `codex` executable that is the stub, plus its JSONL log. Freefall gives
+    """A `codex` executable that is the stub, plus its JSONL log. Nemo gives
     Codex a trimmed environment, so the stub's settings travel in a file the
     wrapper loads, not in environment variables."""
     if sys.platform == "win32":
@@ -111,7 +111,7 @@ def test_find_codex_uses_trusted_folders_and_never_installs(tmp_path):
     # An explicit absolute path wins and must be a trusted executable file.
     assert chatgpt.find_codex(SimpleNamespace(codex_bin=str(exe)), env={}, home=home) == str(exe)
     assert chatgpt.find_codex(SimpleNamespace(codex_bin=str(tmp_path / "missing")), env={}, home=home) is None
-    assert chatgpt.find_codex(None, env={"FREEFALL_CODEX_BIN": str(exe)}, home=tmp_path / "x") == str(exe)
+    assert chatgpt.find_codex(None, env={"NEMO_CODEX_BIN": str(exe)}, home=tmp_path / "x") == str(exe)
 
 
 def unexpected_status(_):
@@ -124,7 +124,7 @@ def test_doctor_without_posix_ownership_checks(tmp_path, monkeypatch):
     monkeypatch.delattr(os, "getuid", raising=False)
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     monkeypatch.setenv("PATH", str(exe.parent))
-    monkeypatch.delenv("FREEFALL_CODEX_BIN", raising=False)
+    monkeypatch.delenv("NEMO_CODEX_BIN", raising=False)
 
     assert chatgpt.find_codex() is None
     assert chatgpt.trusted_executable(exe) is None
@@ -153,7 +153,7 @@ def test_relative_empty_and_current_folder_path_entries_never_run(tmp_path, monk
     # A relative explicit choice is refused too, even though ./codex exists.
     assert chatgpt.find_codex(SimpleNamespace(codex_bin="codex"), env={}, home=nobody) is None
     assert chatgpt.find_codex(SimpleNamespace(codex_bin="./codex"), env={}, home=nobody) is None
-    assert chatgpt.find_codex(None, env={"FREEFALL_CODEX_BIN": "codex"}, home=nobody) is None
+    assert chatgpt.find_codex(None, env={"NEMO_CODEX_BIN": "codex"}, home=nobody) is None
     # An absolute PATH folder that is not the current folder is fine.
     other = make_exe(tmp_path / "tools/codex")
     assert chatgpt.find_codex(None, env={"PATH": f".:{other.parent}"}, home=nobody) == str(other)
@@ -161,18 +161,18 @@ def test_relative_empty_and_current_folder_path_entries_never_run(tmp_path, monk
 
 
 def test_a_cloned_repo_config_cannot_choose_the_codex_binary(tmp_path, monkeypatch, capsys):
-    import freefall.config as config
+    import nemo.config as config
 
     planted = make_exe(tmp_path / "repo/tools/codex")
     monkeypatch.setattr(config, "CONFIG_PATHS", [tmp_path / "none.toml", config.CWD_CONFIG])
     monkeypatch.chdir(tmp_path / "repo")
-    (tmp_path / "repo/freefall.toml").write_text(
+    (tmp_path / "repo/nemo.toml").write_text(
         f'codex_bin = {json.dumps(str(planted))}\ncodex_effort = "medium"\n', encoding="utf-8"
     )
     cfg = config.load_config()
     assert cfg.codex_bin == "" and cfg.codex_effort == "medium"  # harmless settings still apply
     assert "codex_bin" in capsys.readouterr().err
-    assert config.load_config(tmp_path / "repo/freefall.toml").codex_bin == str(planted)  # explicit --config
+    assert config.load_config(tmp_path / "repo/nemo.toml").codex_bin == str(planted)  # explicit --config
 
 
 @posix_only
@@ -224,7 +224,7 @@ def test_doctor_with_a_hostile_path_runs_nothing(tmp_path, monkeypatch):
     expected = "lookup skipped" if chatgpt.ownership_issue() else "not found"
     for path in [".", ""]:
         monkeypatch.setenv("PATH", path)
-        monkeypatch.delenv("FREEFALL_CODEX_BIN", raising=False)
+        monkeypatch.delenv("NEMO_CODEX_BIN", raising=False)
         line, _ = chatgpt_plan_check(Config(provider="chatgpt:"), status=unexpected_status)
         assert expected in line
     assert not marker.exists()
@@ -399,7 +399,7 @@ def test_app_server_must_prove_no_mcp_server_is_on(codex, monkeypatch, mode, mat
 def test_codex_gets_a_trimmed_environment_and_no_api_keys(codex, monkeypatch):
     monkeypatch.setenv("OPENAI_API_KEY", "sk-test-not-for-codex-0000")
     monkeypatch.setenv("OPENROUTER_API_KEY", "sk-or-test-0000")
-    monkeypatch.setenv("FREEFALL_APP_KEYS", "OPENAI_API_KEY")
+    monkeypatch.setenv("NEMO_APP_KEYS", "OPENAI_API_KEY")
     monkeypatch.setenv("PATH", f".:{codex.home}/bin:/usr/bin")
     collect(provider_for(codex))
     runs = [e for e in codex.entries() if "argv" in e]
@@ -415,7 +415,7 @@ def test_codex_gets_a_trimmed_environment_and_no_api_keys(codex, monkeypatch):
     }
     assert kinds == {"features", "mcp", "app-server"}
     for e in runs:
-        assert not {"OPENAI_API_KEY", "OPENROUTER_API_KEY", "FREEFALL_APP_KEYS"} & set(e["env"]), e["argv"]
+        assert not {"OPENAI_API_KEY", "OPENROUTER_API_KEY", "NEMO_APP_KEYS"} & set(e["env"]), e["argv"]
         assert all(os.path.isabs(d) for d in e["path"].split(os.pathsep)), e["path"]
         assert e["cwd"] in (str(Path.home().resolve()), str((codex.home / "data" / "chatgpt-workdir").resolve()))
 
@@ -506,7 +506,7 @@ def test_tool_call_lines_stream_out_and_codex_gets_an_answer():
                 **note(
                     "item/tool/call",
                     callId="c",
-                    tool="freefall_commands",
+                    tool="nemo_commands",
                     arguments={"lines": ["press cmd+t", 'done "ok"']},
                 ),
             }
@@ -523,7 +523,7 @@ def test_tool_call_lines_stream_out_and_codex_gets_an_answer():
     assert answer["result"]["success"] is True and answer["result"]["contentItems"][0]["type"] == "inputText"
     start = next(m for m in t.sent if m.get("method") == "thread/start")["params"]
     assert start["sandbox"] == "read-only" and start["approvalPolicy"] == "never" and start["ephemeral"] is True
-    assert [tool["name"] for tool in start["dynamicTools"]] == ["freefall_commands"]
+    assert [tool["name"] for tool in start["dynamicTools"]] == ["nemo_commands"]
     init = next(m for m in t.sent if m.get("method") == "initialize")["params"]
     assert init["capabilities"] == {"experimentalApi": True}
     assert not any(m.get("method") == "turn/interrupt" for m in t.sent)  # completed turns are not interrupted
@@ -577,7 +577,7 @@ def test_a_cancel_that_lands_as_a_message_arrives_still_cancels_the_turn():
         await t.from_codex.put(
             {
                 "id": 7,
-                **note("item/tool/call", callId="c", tool="freefall_commands", arguments={"lines": ['done "ok"']}),
+                **note("item/tool/call", callId="c", tool="nemo_commands", arguments={"lines": ['done "ok"']}),
             }
         )
 
@@ -650,7 +650,7 @@ def test_stopping_mid_turn_interrupts_codex():
         await t.from_codex.put(
             {
                 "id": 7,
-                **note("item/tool/call", callId="c", tool="freefall_commands", arguments={"lines": ["press cmd+t"]}),
+                **note("item/tool/call", callId="c", tool="nemo_commands", arguments={"lines": ["press cmd+t"]}),
             }
         )
 
@@ -749,8 +749,8 @@ async def send(ws, kind, **data):
 
 
 def test_open_a_new_safari_tab_reaches_a_dry_run_action_on_fixture_app(codex):
-    """The done check: speech-free text task -> Freefall brain -> chatgpt: provider ->
-    stub Codex app-server -> freefall_commands tool -> safety gate -> dry-run
+    """The done check: speech-free text task -> Nemo brain -> chatgpt: provider ->
+    stub Codex app-server -> nemo_commands tool -> safety gate -> dry-run
     command for the FixtureApp client, acknowledged, task done."""
     cfg = Config(provider="chatgpt:", decider="local", codex_bin=codex.exe, data_dir=str(codex.home / "data"))
 

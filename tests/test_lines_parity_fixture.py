@@ -20,10 +20,10 @@ from pathlib import Path
 
 from brain_host import as_brain_host
 
-from freefall import commands as c
-from freefall import draw
-from freefall.act import keys
-from freefall.elements import ElementTable
+from nemo import commands as c
+from nemo import draw
+from nemo.act import keys
+from nemo.elements import ElementTable
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "clients/brain/lines/tests/fixtures/lines_cases.json"

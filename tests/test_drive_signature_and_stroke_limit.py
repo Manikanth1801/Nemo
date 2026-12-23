@@ -13,13 +13,13 @@ import re
 
 import pytest
 
-from freefall.brain.prompt import DRAW_IN_APP, system_prompt
-from freefall.commands import MAX_STROKE_POINTS, MAX_STROKES_PER_TURN
-from freefall.config import Config
-from freefall.providers.fake import FakeProvider
-from freefall.server.session import Session
-from freefall.types import Frame
-from freefall.decide.fake import FakeDecider
+from nemo.brain.prompt import DRAW_IN_APP, system_prompt
+from nemo.commands import MAX_STROKE_POINTS, MAX_STROKES_PER_TURN
+from nemo.config import Config
+from nemo.providers.fake import FakeProvider
+from nemo.server.session import Session
+from nemo.types import Frame
+from nemo.decide.fake import FakeDecider
 from test_brain import _live as _brain_live
 from test_brain import _screen_moves_after_each_action
 

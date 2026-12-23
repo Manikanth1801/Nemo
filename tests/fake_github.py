@@ -23,13 +23,13 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from freefall.update import FEED_REPO as REPO  # the one place the feed repo is named
+from nemo.update import FEED_REPO as REPO  # the one place the feed repo is named
 
-MANIFEST = "freefall-update.json"
+MANIFEST = "nemo-update.json"
 NAMES = {
-    "macos-arm64": "Freefall-macOS.dmg",
-    "windows-x64": "Freefall-windows-x64.msi",
-    "linux-x86_64": "Freefall-linux-x86_64.AppImage",
+    "macos-arm64": "Nemo-macOS.dmg",
+    "windows-x64": "Nemo-windows-x64.msi",
+    "linux-x86_64": "Nemo-linux-x86_64.AppImage",
 }
 
 

@@ -22,8 +22,8 @@ from pathlib import Path
 
 from brain_host import as_brain_host
 
-from freefall.commands import Command
-from freefall.safety import gate as g
+from nemo.commands import Command
+from nemo.safety import gate as g
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "clients/brain/gate/tests/fixtures/gate_cases.json"
@@ -100,8 +100,8 @@ def test_reported_held_names_are_unchanged(monkeypatch):
     full only on the fixture's Unicode version; elsewhere below U+0530."""
     import unicodedata
 
-    from freefall.act import keys
-    from freefall.server.dispatch import _reported_name
+    from nemo.act import keys
+    from nemo.server.dispatch import _reported_name
 
     def name(n: str, windows: bool) -> str:
         monkeypatch.setattr(keys, "sys", type("S", (), {"platform": "win32" if windows else "darwin"}))

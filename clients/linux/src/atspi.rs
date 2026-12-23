@@ -13,7 +13,7 @@
 
 use std::collections::HashMap;
 
-use freefall_client_core::privacy::{AxNode, ProcessProbe, TargetBinding};
+use nemo_client_core::privacy::{AxNode, ProcessProbe, TargetBinding};
 
 /// AT-SPI role name (Accessible.GetRoleName) to a normalized role. The second
 /// value is true for protected text, which is never listed.
@@ -333,7 +333,7 @@ pub fn find<'a>(
 #[cfg(test)]
 pub mod tests {
     use super::*;
-    use freefall_client_core::privacy::element_table;
+    use nemo_client_core::privacy::element_table;
     use std::collections::HashMap;
 
     #[test]
@@ -453,7 +453,7 @@ pub mod tests {
                 obj(":1.5", "/w"),
                 "frame",
                 23,
-                "Freefall Fixture",
+                "Nemo Fixture",
                 [100, 100, 400, 300],
                 vec![
                     obj(":1.5", "/name"),
@@ -626,7 +626,7 @@ pub mod tests {
             !bus.info_reads.contains(&obj(":1.5", "/secret")),
             "hidden subtrees are skipped"
         );
-        let (table, _) = freefall_client_core::privacy::element_table(&roots, target, [800, 600]);
+        let (table, _) = nemo_client_core::privacy::element_table(&roots, target, [800, 600]);
         let rows: Vec<_> = table
             .iter()
             .map(|e| {

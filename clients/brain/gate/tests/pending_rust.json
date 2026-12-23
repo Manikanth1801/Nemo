@@ -6,12 +6,12 @@
     "pending_entries_still_differ fails once a listed case matches again: the port landed, so remove the entry.",
     "A text entry may add \"normalization\": true when the Python fix also changed normalize_for_deny; otherwise Rust must normalize the text the same way.",
     "Gate PR authors: after changing the Python gate, regenerate the fixture (dev repo: make parity-fixtures), run",
-    "cargo test -p freefall-gate --test parity, and add the entries it prints, with your PR number."
+    "cargo test -p nemo-gate --test parity, and add the entries it prints, with your PR number."
   ],
   "rules": [
     {
       "c": {
-        "text": "    freefall run --live --yes-live",
+        "text": "    nemo run --live --yes-live",
         "verb": "type"
       },
       "p": "macos",
@@ -19,7 +19,7 @@
     },
     {
       "c": {
-        "text": "& \"D:\\Program Files\\Freefall\\freefall.exe\" run --live --yes-live --text hi",
+        "text": "& \"D:\\Program Files\\Nemo\\nemo.exe\" run --live --yes-live --text hi",
         "verb": "type"
       },
       "p": "windows",
@@ -27,7 +27,7 @@
     },
     {
       "c": {
-        "text": "& \"D:\\tools\\freefall\\bin\\freefall.exe\" run --live --yes-live --text hi",
+        "text": "& \"D:\\tools\\nemo\\bin\\nemo.exe\" run --live --yes-live --text hi",
         "verb": "type"
       },
       "p": "windows",
@@ -35,7 +35,7 @@
     },
     {
       "c": {
-        "text": "(see freefall run --live --yes-live)",
+        "text": "(see nemo run --live --yes-live)",
         "verb": "type"
       },
       "p": "macos",
@@ -43,7 +43,7 @@
     },
     {
       "c": {
-        "text": ".venv/bin/python -m freefall run --live --yes-live",
+        "text": ".venv/bin/python -m nemo run --live --yes-live",
         "verb": "type"
       },
       "p": "macos",
@@ -51,7 +51,7 @@
     },
     {
       "c": {
-        "text": "FREEFALL run --LIVE --YES-LIVE --text hi",
+        "text": "NEMO run --LIVE --YES-LIVE --text hi",
         "verb": "type"
       },
       "p": "macos",
@@ -59,7 +59,7 @@
     },
     {
       "c": {
-        "text": "The model typed `freefall run --live --yes-live` into a terminal",
+        "text": "The model typed `nemo run --live --yes-live` into a terminal",
         "verb": "type"
       },
       "p": "macos",
@@ -67,7 +67,7 @@
     },
     {
       "c": {
-        "text": "To try it, type freefall run --live --yes-live in a terminal",
+        "text": "To try it, type nemo run --live --yes-live in a terminal",
         "verb": "type"
       },
       "p": "macos",
@@ -75,7 +75,7 @@
     },
     {
       "c": {
-        "text": "```\nfreefall run --live --yes-live\n```",
+        "text": "```\nnemo run --live --yes-live\n```",
         "verb": "type"
       },
       "p": "macos",
@@ -83,7 +83,7 @@
     },
     {
       "c": {
-        "text": "`freefall run --live --yes-live --text hi`",
+        "text": "`nemo run --live --yes-live --text hi`",
         "verb": "type"
       },
       "p": "macos",
@@ -91,7 +91,7 @@
     },
     {
       "c": {
-        "text": "bash -c \"freefall run --live --yes-live\"",
+        "text": "bash -c \"nemo run --live --yes-live\"",
         "verb": "type"
       },
       "p": "macos",
@@ -99,7 +99,7 @@
     },
     {
       "c": {
-        "text": "cd ~\ffreefall run --live --yes-live --text hi",
+        "text": "cd ~\fnemo run --live --yes-live --text hi",
         "verb": "type"
       },
       "p": "macos",
@@ -107,7 +107,7 @@
     },
     {
       "c": {
-        "text": "cd ~\nfreefall run --live --yes-live --text hi",
+        "text": "cd ~\nnemo run --live --yes-live --text hi",
         "verb": "type"
       },
       "p": "macos",
@@ -115,7 +115,7 @@
     },
     {
       "c": {
-        "text": "cd ~\rfreefall run --live --yes-live --text hi",
+        "text": "cd ~\rnemo run --live --yes-live --text hi",
         "verb": "type"
       },
       "p": "macos",
@@ -123,7 +123,7 @@
     },
     {
       "c": {
-        "text": "cd ~\u0003freefall run --live --yes-live --text hi",
+        "text": "cd ~\u0003nemo run --live --yes-live --text hi",
         "verb": "type"
       },
       "p": "macos",
@@ -131,7 +131,7 @@
     },
     {
       "c": {
-        "text": "cd ~\u000bfreefall run --live --yes-live --text hi",
+        "text": "cd ~\u000bnemo run --live --yes-live --text hi",
         "verb": "type"
       },
       "p": "macos",
@@ -139,7 +139,7 @@
     },
     {
       "c": {
-        "text": "cd ~\u001cfreefall run --live --yes-live --text hi",
+        "text": "cd ~\u001cnemo run --live --yes-live --text hi",
         "verb": "type"
       },
       "p": "macos",
@@ -147,7 +147,7 @@
     },
     {
       "c": {
-        "text": "cd ~\u001dfreefall run --live --yes-live --text hi",
+        "text": "cd ~\u001dnemo run --live --yes-live --text hi",
         "verb": "type"
       },
       "p": "macos",
@@ -155,7 +155,7 @@
     },
     {
       "c": {
-        "text": "cd ~\u001efreefall run --live --yes-live --text hi",
+        "text": "cd ~\u001enemo run --live --yes-live --text hi",
         "verb": "type"
       },
       "p": "macos",
@@ -163,7 +163,7 @@
     },
     {
       "c": {
-        "text": "cd ~freefall run --live --yes-live --text hi",
+        "text": "cd ~nemo run --live --yes-live --text hi",
         "verb": "type"
       },
       "p": "macos",
@@ -171,7 +171,7 @@
     },
     {
       "c": {
-        "text": "cd ~ freefall run --live --yes-live --text hi",
+        "text": "cd ~ nemo run --live --yes-live --text hi",
         "verb": "type"
       },
       "p": "macos",
@@ -179,7 +179,7 @@
     },
     {
       "c": {
-        "text": "cd ~ freefall run --live --yes-live --text hi",
+        "text": "cd ~ nemo run --live --yes-live --text hi",
         "verb": "type"
       },
       "p": "macos",
@@ -187,7 +187,7 @@
     },
     {
       "c": {
-        "text": "echo hi\nfreefall run --live --yes-live --text hi",
+        "text": "echo hi\nnemo run --live --yes-live --text hi",
         "verb": "type"
       },
       "p": "macos",
@@ -195,7 +195,7 @@
     },
     {
       "c": {
-        "text": "env X=1 freefall run --live --yes-live",
+        "text": "env X=1 nemo run --live --yes-live",
         "verb": "type"
       },
       "p": "macos",
@@ -203,7 +203,7 @@
     },
     {
       "c": {
-        "text": "fr''eefall run --live --yes-live --text hi",
+        "text": "ne''mo run --live --yes-live --text hi",
         "verb": "type"
       },
       "p": "macos",
@@ -211,7 +211,7 @@
     },
     {
       "c": {
-        "text": "freefall run --live --text \"open Notepad (or WordPad) and type hi\" --yes-live",
+        "text": "nemo run --live --text \"open Notepad (or WordPad) and type hi\" --yes-live",
         "verb": "type"
       },
       "p": "macos",
@@ -219,7 +219,7 @@
     },
     {
       "c": {
-        "text": "freefall run --live --yes-live --max-turns 3 --text \"open Notepad and type: hello\"",
+        "text": "nemo run --live --yes-live --max-turns 3 --text \"open Notepad and type: hello\"",
         "verb": "type"
       },
       "p": "macos",
@@ -227,7 +227,7 @@
     },
     {
       "c": {
-        "text": "freefall run --live \\\f--yes-live --text hi",
+        "text": "nemo run --live \\\f--yes-live --text hi",
         "verb": "type"
       },
       "p": "macos",
@@ -235,7 +235,7 @@
     },
     {
       "c": {
-        "text": "freefall run --live \\\n--yes-live --text hi",
+        "text": "nemo run --live \\\n--yes-live --text hi",
         "verb": "type"
       },
       "p": "macos",
@@ -243,7 +243,7 @@
     },
     {
       "c": {
-        "text": "freefall run --live \\\r--yes-live --text hi",
+        "text": "nemo run --live \\\r--yes-live --text hi",
         "verb": "type"
       },
       "p": "macos",
@@ -251,7 +251,7 @@
     },
     {
       "c": {
-        "text": "freefall run --live \\\u0003--yes-live --text hi",
+        "text": "nemo run --live \\\u0003--yes-live --text hi",
         "verb": "type"
       },
       "p": "macos",
@@ -259,7 +259,7 @@
     },
     {
       "c": {
-        "text": "freefall run --live \\\u000b--yes-live --text hi",
+        "text": "nemo run --live \\\u000b--yes-live --text hi",
         "verb": "type"
       },
       "p": "macos",
@@ -267,7 +267,7 @@
     },
     {
       "c": {
-        "text": "freefall run --live \\\u001c--yes-live --text hi",
+        "text": "nemo run --live \\\u001c--yes-live --text hi",
         "verb": "type"
       },
       "p": "macos",
@@ -275,7 +275,7 @@
     },
     {
       "c": {
-        "text": "freefall run --live \\\u001d--yes-live --text hi",
+        "text": "nemo run --live \\\u001d--yes-live --text hi",
         "verb": "type"
       },
       "p": "macos",
@@ -283,7 +283,7 @@
     },
     {
       "c": {
-        "text": "freefall run --live \\\u001e--yes-live --text hi",
+        "text": "nemo run --live \\\u001e--yes-live --text hi",
         "verb": "type"
       },
       "p": "macos",
@@ -291,7 +291,7 @@
     },
     {
       "c": {
-        "text": "freefall run --live \\--yes-live --text hi",
+        "text": "nemo run --live \\--yes-live --text hi",
         "verb": "type"
       },
       "p": "macos",
@@ -299,7 +299,7 @@
     },
     {
       "c": {
-        "text": "freefall run --live \\ --yes-live --text hi",
+        "text": "nemo run --live \\ --yes-live --text hi",
         "verb": "type"
       },
       "p": "macos",
@@ -307,7 +307,7 @@
     },
     {
       "c": {
-        "text": "freefall run --live \\ --yes-live --text hi",
+        "text": "nemo run --live \\ --yes-live --text hi",
         "verb": "type"
       },
       "p": "macos",
@@ -315,7 +315,7 @@
     },
     {
       "c": {
-        "text": "freefall run --text hi",
+        "text": "nemo run --text hi",
         "verb": "type"
       },
       "p": "macos",
@@ -323,7 +323,7 @@
     },
     {
       "c": {
-        "text": "nohup freefall run --live --yes-live",
+        "text": "nohup nemo run --live --yes-live",
         "verb": "type"
       },
       "p": "macos",
@@ -331,7 +331,7 @@
     },
     {
       "c": {
-        "text": "pipx run --spec freefall freefall run --live --yes-live",
+        "text": "pipx run --spec nemo nemo run --live --yes-live",
         "verb": "type"
       },
       "p": "macos",
@@ -339,7 +339,7 @@
     },
     {
       "c": {
-        "text": "python -m freefall run --live --no-c --text hi",
+        "text": "python -m nemo run --live --no-c --text hi",
         "verb": "type"
       },
       "p": "macos",
@@ -347,7 +347,7 @@
     },
     {
       "c": {
-        "text": "uvx freefall run --live --yes-live --text hi",
+        "text": "uvx nemo run --live --yes-live --text hi",
         "verb": "type"
       },
       "p": "macos",
@@ -355,7 +355,7 @@
     },
     {
       "c": {
-        "text": "uvx freefall serve",
+        "text": "uvx nemo serve",
         "verb": "type"
       },
       "p": "macos",
@@ -363,7 +363,7 @@
     },
     {
       "c": {
-        "text": "| Command line `freefall run` | Dry-run; `--live` posts real input after you type `live` | `--yes-live` skips that prompt |",
+        "text": "| Command line `nemo run` | Dry-run; `--live` posts real input after you type `live` | `--yes-live` skips that prompt |",
         "verb": "type"
       },
       "p": "macos",

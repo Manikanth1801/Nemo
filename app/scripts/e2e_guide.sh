@@ -9,7 +9,7 @@ set -eu
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 APP="$ROOT/app"
 PY="${PYTHON:-$ROOT/.venv/bin/python}"
-FREEFALL_CLIENT="$APP/.build/debug/freefall-client"
+NEMO_CLIENT="$APP/.build/debug/nemo-client"
 LOG="${E2E_LOG:-$ROOT/.scratch/e2e-guide}"
 PORT="${E2E_PORT:-8799}"  # not the app's 8765
 mkdir -p "$LOG"
@@ -24,7 +24,7 @@ echo "== FixtureApp (opened in the background, never activated)"
 pkill -x FixtureApp 2>/dev/null || true
 open -g -n "$APP/build/FixtureApp.app"
 sleep 2
-FIELD="$("$FREEFALL_CLIENT" locate --app FixtureApp --id search-field --in-app-frame)"
+FIELD="$("$NEMO_CLIENT" locate --app FixtureApp --id search-field --in-app-frame)"
 echo "   search-field at frame px $FIELD"
 FRONT_BEFORE="$(osascript -e 'tell application "System Events" to get name of first process whose frontmost is true')"
 
@@ -37,29 +37,29 @@ printf '%s\n' 'say "Type what you want to find in the search box at the top."' \
   "point $FX $FY \"Search here\"" "click $FX $FY" 'type "Jev"' >"$LOG/script.txt"
 
 echo "== brain: serve --provider fake:scripted (port $PORT)"
-FREEFALL_FAKE_SCRIPT_FILE="$LOG/script.txt" PYTHONPATH="$ROOT/src" "$PY" \
-  -c 'import sys; from freefall.cli import main; sys.exit(main())' \
+NEMO_FAKE_SCRIPT_FILE="$LOG/script.txt" PYTHONPATH="$ROOT/src" "$PY" \
+  -c 'import sys; from nemo.cli import main; sys.exit(main())' \
   serve --port "$PORT" --provider fake:scripted --decider local >"$LOG/brain.log" 2>&1 &
 BRAINPID=$!
 sleep 2
 
-echo "== freefall-client connect --mode guide --target-app FixtureApp --overlay --text \"where do I search\""
-"$FREEFALL_CLIENT" connect --brain "ws://127.0.0.1:$PORT" --mode guide --target-app FixtureApp --overlay \
-  --text "where do I search" --once 14 >"$LOG/freefall-client.log" 2>&1 &
+echo "== nemo-client connect --mode guide --target-app FixtureApp --overlay --text \"where do I search\""
+"$NEMO_CLIENT" connect --brain "ws://127.0.0.1:$PORT" --mode guide --target-app FixtureApp --overlay \
+  --text "where do I search" --once 14 >"$LOG/nemo-client.log" 2>&1 &
 CLIENTPID=$!
 wait "$CLIENTPID" || true
 CLIENTPID=""
 
 FRONT_AFTER="$(osascript -e 'tell application "System Events" to get name of first process whose frontmost is true')"
-VALUE="$("$FREEFALL_CLIENT" read --app FixtureApp --id search-field)"
-RESULT="$("$FREEFALL_CLIENT" read --app FixtureApp --id result-label)"
+VALUE="$("$NEMO_CLIENT" read --app FixtureApp --id search-field)"
+RESULT="$("$NEMO_CLIENT" read --app FixtureApp --id result-label)"
 echo "== client log"
-grep -E "session.created|say |cmd |guide |overlay landed|error" "$LOG/freefall-client.log" || true
+grep -E "session.created|say |cmd |guide |overlay landed|error" "$LOG/nemo-client.log" || true
 
-POINT_CMD="$(grep -E 'cmd c_[0-9]+ ok point #[0-9]+ "Search here" +via=overlay' "$LOG/freefall-client.log" | grep -c 'id=search-field' || true)"
-AT="$(sed -n 's/.*guide point at \([0-9.]*,[0-9.]*\) rect .* label "Search here".*/\1/p' "$LOG/freefall-client.log" | head -1)"
-LANDED="$(sed -n 's/.*overlay landed at \([0-9.]*,[0-9.]*\) labels \["Search here"\].*/\1/p' "$LOG/freefall-client.log" | head -1)"
-ACTED="$(grep -cE 'cmd c_[0-9]+ .*(click|type) ' "$LOG/freefall-client.log" || true)"
+POINT_CMD="$(grep -E 'cmd c_[0-9]+ ok point #[0-9]+ "Search here" +via=overlay' "$LOG/nemo-client.log" | grep -c 'id=search-field' || true)"
+AT="$(sed -n 's/.*guide point at \([0-9.]*,[0-9.]*\) rect .* label "Search here".*/\1/p' "$LOG/nemo-client.log" | head -1)"
+LANDED="$(sed -n 's/.*overlay landed at \([0-9.]*,[0-9.]*\) labels \["Search here"\].*/\1/p' "$LOG/nemo-client.log" | head -1)"
+ACTED="$(grep -cE 'cmd c_[0-9]+ .*(click|type) ' "$LOG/nemo-client.log" || true)"
 echo "== point cmd on search-field: $POINT_CMD; guide point at [$AT]; overlay landed at [$LANDED]"
 echo "== acting lines that reached the client: $ACTED"
 echo "== AX read-back: field=[$VALUE] result=[$RESULT]; frontmost before=[$FRONT_BEFORE] after=[$FRONT_AFTER]"

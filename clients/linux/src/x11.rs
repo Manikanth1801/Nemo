@@ -11,10 +11,10 @@ use std::collections::{HashMap, HashSet};
 use std::sync::mpsc::Sender;
 use std::time::Instant;
 
-use freefall_client_core::backend::{Capture, Frame, Input};
-use freefall_client_core::plan::PlannedEvent;
-use freefall_client_core::privacy::{CapturePlan, ProcessProbe, TargetBinding, WindowInfo};
-use freefall_client_core::protocol::{DisplayInfo, Mode};
+use nemo_client_core::backend::{Capture, Frame, Input};
+use nemo_client_core::plan::PlannedEvent;
+use nemo_client_core::privacy::{CapturePlan, ProcessProbe, TargetBinding, WindowInfo};
+use nemo_client_core::protocol::{DisplayInfo, Mode};
 use x11rb::connection::{Connection, RequestConnection};
 use x11rb::protocol::Event;
 use x11rb::protocol::composite::{self, ConnectionExt as _};
@@ -764,7 +764,7 @@ pub fn start_monitor(tx: Sender<monitor::Signal>) -> Result<(), String> {
         .check()
         .map_err(e)?;
     std::thread::Builder::new()
-        .name("freefall-xi2-monitor".into())
+        .name("nemo-xi2-monitor".into())
         .spawn(move || {
             let start = Instant::now();
             loop {

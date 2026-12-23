@@ -10,12 +10,12 @@ import asyncio
 import pytest
 from test_firstrun import ALL_OK, _clear_keys, _session
 
-from freefall.cli import _key_vendor, _vendor_has_key, doctor_fixes, serve_notes
-from freefall.config import DEFAULT_KEY_ENVS, Config
-from freefall.decide import DECIDERS
-from freefall.live import LIVE_VENDORS
-from freefall.providers import VENDORS
-from freefall.server.dispatch import MissingKey
+from nemo.cli import _key_vendor, _vendor_has_key, doctor_fixes, serve_notes
+from nemo.config import DEFAULT_KEY_ENVS, Config
+from nemo.decide import DECIDERS
+from nemo.live import LIVE_VENDORS
+from nemo.providers import VENDORS
+from nemo.server.dispatch import MissingKey
 
 # STT vendors make_stt accepts (audio/stt.py). groq has no default key env:
 # its endpoint and key both come from config (base_urls, key_envs).
@@ -66,4 +66,4 @@ def test_doctor_compares_the_key_vendor_with_the_app_provider(monkeypatch):
     assert all("only for a brain you start in this terminal" not in f for f in fixes)
     # A different key in the app still gets the note.
     fixes = doctor_fixes(ALL_OK, set(), {"ollama"}, cfg, app=("OpenRouter", False))
-    assert fixes[0].endswith("This is only for a brain you start in this terminal: Freefall.app uses OpenRouter.")
+    assert fixes[0].endswith("This is only for a brain you start in this terminal: Nemo.app uses OpenRouter.")

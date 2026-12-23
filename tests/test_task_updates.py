@@ -7,9 +7,9 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
-from freefall.config import Config
-from freefall.live.agent import LiveAgent
-from freefall.server.session import Session
+from nemo.config import Config
+from nemo.live.agent import LiveAgent
+from nemo.server.session import Session
 
 
 @asynccontextmanager

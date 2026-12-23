@@ -7,7 +7,7 @@
 	<key>CFBundleExecutable</key>
 	<string>FixtureApp</string>
 	<key>CFBundleIdentifier</key>
-	<string>ai.freefall.fixture</string>
+	<string>ai.nemo.fixture</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>

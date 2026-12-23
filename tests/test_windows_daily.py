@@ -12,12 +12,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from freefall import commands as C
-from freefall.act.executor import Executor
-from freefall.clock import SessionClock
-from freefall.decide.fake import FakeDecider
-from freefall.safety import KillSwitch
-from freefall.safety.gate import Verdict
+from nemo import commands as C
+from nemo.act.executor import Executor
+from nemo.clock import SessionClock
+from nemo.decide.fake import FakeDecider
+from nemo.safety import KillSwitch
+from nemo.safety.gate import Verdict
 
 from test_brain import make
 
@@ -59,11 +59,11 @@ class Desktop:
 
 @pytest.fixture
 def live(monkeypatch):
-    from freefall.act.windows import WindowsBackend
-    from freefall.act import focus_win
-    from freefall.capture import exclude_win
-    from freefall.decide.local import LocalDecider
-    from freefall.safety.gate_win import WindowsSafetyGate
+    from nemo.act.windows import WindowsBackend
+    from nemo.act import focus_win
+    from nemo.capture import exclude_win
+    from nemo.decide.local import LocalDecider
+    from nemo.safety.gate_win import WindowsSafetyGate
 
     monkeypatch.setattr(focus_win, "RESTORE_POLL_S", 0)
     excluded = exclude_win.excluded_names()
@@ -194,9 +194,9 @@ def test_max_seconds_excludes_time_waiting_for_a_confirmation(slow):
 
 
 def backend_for(monkeypatch, *, target_elevated: bool, self_elevated: bool):
-    from freefall.act import focus_win
-    from freefall.act.windows import WindowsBackend
-    from freefall.capture import exclude_win
+    from nemo.act import focus_win
+    from nemo.act.windows import WindowsBackend
+    from nemo.capture import exclude_win
 
     monkeypatch.setattr(exclude_win, "foreground_exe", lambda: "regedit.exe")
     monkeypatch.setattr(exclude_win, "exe_at_point", lambda x, y: "regedit.exe")
@@ -222,8 +222,8 @@ def backend_for(monkeypatch, *, target_elevated: bool, self_elevated: bool):
     ids=lambda e: e["kind"],
 )
 def test_input_into_an_elevated_window_is_refused(monkeypatch, event):
-    from freefall.act.events import OSEvent
-    from freefall.act.windows import ExcludedTarget
+    from nemo.act.events import OSEvent
+    from nemo.act.windows import ExcludedTarget
 
     b, sent = backend_for(monkeypatch, target_elevated=True, self_elevated=False)
     with pytest.raises(ExcludedTarget, match="regedit.exe is running as administrator"):
@@ -233,7 +233,7 @@ def test_input_into_an_elevated_window_is_refused(monkeypatch, event):
 
 @pytest.mark.parametrize("target,own", [(False, False), (True, True)], ids=["normal-target", "both-elevated"])
 def test_input_is_sent_when_uipi_does_not_apply(monkeypatch, target, own):
-    from freefall.act.events import OSEvent
+    from nemo.act.events import OSEvent
 
     b, sent = backend_for(monkeypatch, target_elevated=target, self_elevated=own)
     b.post(OSEvent("key_down", key="a"))
@@ -241,7 +241,7 @@ def test_input_is_sent_when_uipi_does_not_apply(monkeypatch, target, own):
 
 
 def test_releases_always_go_through(monkeypatch):
-    from freefall.act.events import OSEvent
+    from nemo.act.events import OSEvent
 
     b, sent = backend_for(monkeypatch, target_elevated=True, self_elevated=False)
     b.post(OSEvent("key_up", key="a"))

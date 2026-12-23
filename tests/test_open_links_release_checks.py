@@ -10,10 +10,10 @@ import asyncio
 
 import pytest
 
-from freefall import instant
-from freefall.commands import Command, Rejected, parse_line, quote
-from freefall.safety.gate import SafetyGate
-from freefall.types import Frame
+from nemo import instant
+from nemo.commands import Command, Rejected, parse_line, quote
+from nemo.safety.gate import SafetyGate
+from nemo.types import Frame
 from brain_host import as_brain_host
 
 

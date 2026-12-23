@@ -6,11 +6,11 @@ from contextlib import asynccontextmanager
 
 import pytest
 
-from freefall.config import Config
-from freefall.decide.fake import FakeDecider
-from freefall.providers.fake import FakeProvider
-from freefall.server.session import HEADER, Session
-from freefall.telemetry import read_run
+from nemo.config import Config
+from nemo.decide.fake import FakeDecider
+from nemo.providers.fake import FakeProvider
+from nemo.server.session import HEADER, Session
+from nemo.telemetry import read_run
 from test_protocol_spec import client_says, envelope, errors, jpeg
 from test_routine_steps import BUTTON, FIELD, SEND, search, table
 
@@ -89,8 +89,8 @@ async def app(tmp_path, monkeypatch, *, mode="dry-run", enabled=True):
     def unexpected(*args):
         pytest.fail("a clean replay must not construct a planner")
 
-    monkeypatch.setattr("freefall.server.session.get_provider", unexpected)
-    monkeypatch.setattr("freefall.server.session.get_decider", lambda *_: FakeDecider({"step_done": 1.0}))
+    monkeypatch.setattr("nemo.server.session.get_provider", unexpected)
+    monkeypatch.setattr("nemo.server.session.get_decider", lambda *_: FakeDecider({"step_done": 1.0}))
     client = App(tmp_path)
     try:
         await client.session.create(
@@ -108,7 +108,7 @@ def test_save_then_replay_uses_the_current_elements_and_zero_planner_requests(tm
     async def run():
         async with app(tmp_path, monkeypatch) as first:
             planner = FakeProvider(script=['type #1 "Jev"\npress #2\ndone "searched"\n'])
-            monkeypatch.setattr("freefall.server.session.get_provider", lambda *_: planner)
+            monkeypatch.setattr("nemo.server.session.get_provider", lambda *_: planner)
             done = await first.ask("search for Jev")
             assert len(planner.calls) == 1
             assert any(e["type"] == "turn" for e in read_run(first.session.telemetry.path))
@@ -137,7 +137,7 @@ def test_changed_label_hands_only_the_remaining_work_to_normal_planning(tmp_path
     async def run():
         async with app(tmp_path, monkeypatch) as client:
             planner = FakeProvider(script=['press #5\ndone "found"\n'])
-            monkeypatch.setattr("freefall.server.session.get_provider", lambda *_: planner)
+            monkeypatch.setattr("nemo.server.session.get_provider", lambda *_: planner)
             await client.register()
             client.after = lambda app: app.frame(dict(BUTTON, n=5, title="Find"))
             done = await client.ask()
@@ -235,7 +235,7 @@ def test_no_implicit_access_by_history_or_mcp_and_no_cross_session_catalog(tmp_p
         async with app(tmp_path, monkeypatch) as client:
             await client.register()
             planner = FakeProvider(script=['done "ordinary task"'])
-            monkeypatch.setattr("freefall.server.session.get_provider", lambda *_: planner)
+            monkeypatch.setattr("nemo.server.session.get_provider", lambda *_: planner)
             assert "routine" not in await client.ask(replay=True)
             await client.session.call("run_task", text="run weekly report", user=True)
             await client.session.job
@@ -287,7 +287,7 @@ def test_stale_refusal_uses_the_new_frame_and_replans_instead_of_skipping(tmp_pa
     async def run():
         async with app(tmp_path, monkeypatch) as client:
             planner = FakeProvider(script=['done "checked the current screen"'])
-            monkeypatch.setattr("freefall.server.session.get_provider", lambda *_: planner)
+            monkeypatch.setattr("nemo.server.session.get_provider", lambda *_: planner)
             await client.register()
             client.reply = {"ok": False, "error": "stale_target"}
             client.after = lambda app: app.frame(dict(BUTTON, n=5, title="Replacement"))
@@ -317,7 +317,7 @@ def test_blocked_or_sensitive_tasks_do_not_offer_save(tmp_path, monkeypatch):
     async def run():
         async with app(tmp_path, monkeypatch, mode="background") as client:
             planner = FakeProvider(script=['press #3\ndone "sent"', 'type #1 "Jev"\ndone "entered"'])
-            monkeypatch.setattr("freefall.server.session.get_provider", lambda *_: planner)
+            monkeypatch.setattr("nemo.server.session.get_provider", lambda *_: planner)
             client.approve = False
             failed = await client.ask("Send this")
             assert failed["state"] == "stopped" and "routine" not in failed
@@ -377,7 +377,7 @@ def test_coordinate_gestures_record_the_element_without_repeating_pixels(tmp_pat
     async def run():
         async with app(tmp_path, monkeypatch) as client:
             planner = FakeProvider(script=['click 95 13\nrightclick 95 14\ndone "finished"'])
-            monkeypatch.setattr("freefall.server.session.get_provider", lambda *_: planner)
+            monkeypatch.setattr("nemo.server.session.get_provider", lambda *_: planner)
             done = await client.ask("Inspect the search menu")
             assert done["routine"]["steps"] == [
                 dict(action="press", role="AXButton", label="Search"),

@@ -1,26 +1,26 @@
 #!/bin/sh
-# Built-in updates end to end, all on this Mac (design: src/freefall/update.py):
+# Built-in updates end to end, all on this Mac (design: src/nemo/update.py):
 #   two ad-hoc signed stub apps (0.2.0 and 0.3.0) in .scratch/e2e-update,
 #   0.3.0 in a DMG published on a fake GitHub on 127.0.0.1 with a signed
-#   manifest (a throwaway key made for this run), then `freefall-client update` (the
+#   manifest (a throwaway key made for this run), then `nemo-client update` (the
 #   app's own updater code) refuses every tampered release, upgrades the
 #   0.2.0 stub after two confirmations, and rolls it back after its brain
 #   fails twice.
-# Never touches /Applications, the real app's settings, ~/.freefall or brain.json.
+# Never touches /Applications, the real app's settings, ~/.nemo or brain.json.
 #   app/scripts/e2e_update.sh            (needs .venv: make venv)
 set -eu
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 PY="${PYTHON:-$ROOT/.venv/bin/python}"
-FREEFALL_CLIENT="$ROOT/app/.build/debug/freefall-client"
+NEMO_CLIENT="$ROOT/app/.build/debug/nemo-client"
 FAKE="$ROOT/tests/fake_github.py"
 W="$ROOT/.scratch/e2e-update"
 APPS="$W/Applications"
-APP="$APPS/Freefall.app"
+APP="$APPS/Nemo.app"
 PROFILE="$W/profile"
-ID="ai.freefall.app.e2e-stub"
+ID="ai.nemo.app.e2e-stub"
 
 [ -x "$PY" ] || { echo "missing $PY: run make venv" >&2; exit 2; }
-if [ ! -x "$FREEFALL_CLIENT" ]; then swift build --package-path "$ROOT/app" --product freefall-client >/dev/null; fi
+if [ ! -x "$NEMO_CLIENT" ]; then swift build --package-path "$ROOT/app" --product nemo-client >/dev/null; fi
 
 rm -rf "$W"
 mkdir -p "$APPS" "$PROFILE" "$W/v3" "$W/feed"
@@ -43,36 +43,36 @@ version() { /usr/bin/plutil -extract CFBundleShortVersionString raw "$1/Contents
 
 make_app() {  # make_app DIR VERSION
   mkdir -p "$1/Contents/MacOS" "$1/Contents/Resources"
-  printf '#!/bin/sh\necho "stub %s"\n' "$2" > "$1/Contents/MacOS/Freefall"
-  chmod 755 "$1/Contents/MacOS/Freefall"
+  printf '#!/bin/sh\necho "stub %s"\n' "$2" > "$1/Contents/MacOS/Nemo"
+  chmod 755 "$1/Contents/MacOS/Nemo"
   /usr/bin/plutil -create xml1 "$1/Contents/Info.plist"
   /usr/bin/plutil -insert CFBundleIdentifier -string "$ID" "$1/Contents/Info.plist"
   /usr/bin/plutil -insert CFBundleShortVersionString -string "$2" "$1/Contents/Info.plist"
-  /usr/bin/plutil -insert CFBundleExecutable -string Freefall "$1/Contents/Info.plist"
+  /usr/bin/plutil -insert CFBundleExecutable -string Nemo "$1/Contents/Info.plist"
   /usr/bin/plutil -insert CFBundlePackageType -string APPL "$1/Contents/Info.plist"
   /usr/bin/codesign --force --sign - "$1" 2>/dev/null
 }
 
 # ------------------------------------------------------------------ fixtures
 make_app "$APP" 0.2.0
-make_app "$W/v3/Freefall.app" 0.3.0
-/usr/bin/hdiutil create -quiet -volname Freefall -srcfolder "$W/v3" -format UDZO -ov "$W/Freefall-macOS.dmg"
+make_app "$W/v3/Nemo.app" 0.3.0
+/usr/bin/hdiutil create -quiet -volname Nemo -srcfolder "$W/v3" -format UDZO -ov "$W/Nemo-macOS.dmg"
 "$PY" -I "$FAKE" keygen --private "$W/key.b64" --public "$W/keys.json"
-"$PY" -I "$FAKE" release --dir "$W/feed" --version 0.3.0 --asset "macos-arm64=$W/Freefall-macOS.dmg" --key "$W/key.b64" >/dev/null
+"$PY" -I "$FAKE" release --dir "$W/feed" --version 0.3.0 --asset "macos-arm64=$W/Nemo-macOS.dmg" --key "$W/key.b64" >/dev/null
 REL="$W/feed/v0.3.0"
 "$PY" -I "$FAKE" serve --dir "$W/feed" --port-file "$W/port" >"$W/server.log" 2>&1 &
 SERVER=$!
 i=0
 while [ ! -s "$W/port" ]; do i=$((i + 1)); [ $i -lt 100 ] || die "fake GitHub did not start"; sleep 0.1; done
-FREEFALL_UPDATE_TEST_FEED="http://127.0.0.1:$(cat "$W/port")"
-FREEFALL_UPDATE_TEST_KEYS="$W/keys.json"
-export FREEFALL_UPDATE_TEST_FEED FREEFALL_UPDATE_TEST_KEYS
-echo "fixtures ready in $(( $(date +%s) - T0 ))s, fake GitHub at $FREEFALL_UPDATE_TEST_FEED"
+NEMO_UPDATE_TEST_FEED="http://127.0.0.1:$(cat "$W/port")"
+NEMO_UPDATE_TEST_KEYS="$W/keys.json"
+export NEMO_UPDATE_TEST_FEED NEMO_UPDATE_TEST_KEYS
+echo "fixtures ready in $(( $(date +%s) - T0 ))s, fake GitHub at $NEMO_UPDATE_TEST_FEED"
 
-upd() { "$FREEFALL_CLIENT" update "$@" --app "$APP" --profile "$PROFILE" --python "$PY" 2>>"$W/freefall-client.err"; }
+upd() { "$NEMO_CLIENT" update "$@" --app "$APP" --profile "$PROFILE" --python "$PY" 2>>"$W/nemo-client.err"; }
 unchanged() {  # the installed stub is still 0.2.0, nothing staged next to it
   [ "$(version "$APP")" = 0.2.0 ] || die "$1: the installed app changed"
-  [ "$(ls -A "$APPS")" = Freefall.app ] || die "$1: something was left next to the app: $(ls -A "$APPS")"
+  [ "$(ls -A "$APPS")" = Nemo.app ] || die "$1: something was left next to the app: $(ls -A "$APPS")"
 }
 refused() {  # refused NAME WORDS: install must fail with WORDS and change nothing
   if out=$(upd install --confirm download,restart); then die "$1 was installed: $out"; fi
@@ -82,15 +82,15 @@ refused() {  # refused NAME WORDS: install must fail with WORDS and change nothi
 }
 
 # ------------------------------------------------------------- tamper cases
-cp "$REL/freefall-update.json.sig" "$W/good.sig"
-"$PY" -I -c 'import base64,sys; sys.stdout.write(base64.b64encode(bytes(64)).decode())' > "$REL/freefall-update.json.sig"
-refused "bad signature" "not signed by Freefall"
-cp "$W/good.sig" "$REL/freefall-update.json.sig"
+cp "$REL/nemo-update.json.sig" "$W/good.sig"
+"$PY" -I -c 'import base64,sys; sys.stdout.write(base64.b64encode(bytes(64)).decode())' > "$REL/nemo-update.json.sig"
+refused "bad signature" "not signed by Nemo"
+cp "$W/good.sig" "$REL/nemo-update.json.sig"
 
-cp "$REL/Freefall-macOS.dmg" "$W/good.dmg"
-printf 'X' | dd of="$REL/Freefall-macOS.dmg" bs=1 seek=2000 conv=notrunc 2>/dev/null
+cp "$REL/Nemo-macOS.dmg" "$W/good.dmg"
+printf 'X' | dd of="$REL/Nemo-macOS.dmg" bs=1 seek=2000 conv=notrunc 2>/dev/null
 refused "bad hash" "SHA-256"
-cp "$W/good.dmg" "$REL/Freefall-macOS.dmg"
+cp "$W/good.dmg" "$REL/Nemo-macOS.dmg"
 
 /usr/bin/plutil -replace CFBundleShortVersionString -string 0.4.0 "$APP/Contents/Info.plist"
 if out=$(upd install --confirm download,restart); then die "downgrade installed: $out"; fi
@@ -106,17 +106,17 @@ ok "check offers 0.3.0 to 0.2.0"
 
 if out=$(upd install --confirm download); then die "installed without the restart confirmation"; fi
 [ "$(version "$APP")" = 0.2.0 ] || die "installed without the restart confirmation"
-[ "$(version "$APPS/.Freefall-update.app")" = 0.3.0 ] || die "nothing staged after Download"
+[ "$(version "$APPS/.Nemo-update.app")" = 0.3.0 ] || die "nothing staged after Download"
 ok "after Download alone, 0.3.0 is only staged (hidden, verified); the app is unchanged"
 
 T1=$(date +%s)
 out=$(upd install --confirm download,restart) || die "install failed: $out"
 echo "$out" | sed 's/^/     /'
 [ "$(version "$APP")" = 0.3.0 ] || die "installed app is $(version "$APP")"
-[ "$(version "$PROFILE/Freefall-previous.app")" = 0.2.0 ] || die "previous app not kept"
-[ "$(ls -A "$APPS")" = Freefall.app ] || die "left over next to the app: $(ls -A "$APPS")"
+[ "$(version "$PROFILE/Nemo-previous.app")" = 0.2.0 ] || die "previous app not kept"
+[ "$(ls -A "$APPS")" = Nemo.app ] || die "left over next to the app: $(ls -A "$APPS")"
 /usr/bin/codesign --verify --strict "$APP" || die "installed app signature broken"
-[ "$("$APP/Contents/MacOS/Freefall")" = "stub 0.3.0" ] || die "installed app does not run"
+[ "$("$APP/Contents/MacOS/Nemo")" = "stub 0.3.0" ] || die "installed app does not run"
 ok "upgraded 0.2.0 -> 0.3.0 in $(( $(date +%s) - T1 ))s, old one kept in the profile"
 
 # ---------------------------------------------------------------- rollback

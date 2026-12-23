@@ -1,4 +1,4 @@
-//! Links for `open`: port of `freefall/open_links.py` (`link_error`),
+//! Links for `open`: port of `nemo/open_links.py` (`link_error`),
 //! with the parts of `urllib.parse` it relies on (`unquote`, `urlsplit` and
 //! its netloc checks, `hostname`, `port`) and of `ipaddress` that
 //! `urlsplit` uses for a bracketed host. No DNS, network or app lookup.
@@ -7,9 +7,9 @@
 
 use std::sync::OnceLock;
 
-use freefall_pycompat::pattern::Flags;
-use freefall_pycompat::re::PyRe;
-use freefall_pycompat::text::{is_printable, is_space, lower, nfkc_has_url_delimiter, strip};
+use nemo_pycompat::pattern::Flags;
+use nemo_pycompat::re::PyRe;
+use nemo_pycompat::text::{is_printable, is_space, lower, nfkc_has_url_delimiter, strip};
 
 pub const REFUSED: &str = "open_scheme_refused: use an HTTP or HTTPS link or a mailto draft";
 pub const INVALID: &str = "open_invalid_url: check the address and encode spaces as %20";

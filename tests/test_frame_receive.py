@@ -7,10 +7,10 @@ from unittest.mock import patch
 import pytest
 from PIL import Image
 
-from freefall.capture import encode_jpeg
-from freefall.config import Config
-from freefall.privacy import FrameGuard
-from freefall.server.session import HEADER, Session
+from nemo.capture import encode_jpeg
+from nemo.config import Config
+from nemo.privacy import FrameGuard
+from nemo.server.session import HEADER, Session
 
 
 @pytest.fixture

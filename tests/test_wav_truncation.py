@@ -3,7 +3,7 @@ import wave
 
 import pytest
 
-from freefall.audio.sources import read_wav
+from nemo.audio.sources import read_wav
 
 
 def write_pcm(path, channels, pcm):

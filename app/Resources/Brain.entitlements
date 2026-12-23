@@ -2,7 +2,7 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<!-- The bundled brain (Freefall.app/Contents/Resources/brain/python/bin/python3)
+	<!-- The bundled brain (Nemo.app/Contents/Resources/brain/python/bin/python3)
 	     runs with the hardened runtime and no extra entitlements: it never
 	     opens the microphone or the camera, and its libraries carry the same
 	     signature as the app. scripts/dmg_brain.py adds

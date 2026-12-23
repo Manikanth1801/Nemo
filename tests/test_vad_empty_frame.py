@@ -1,4 +1,4 @@
-from freefall.audio.vad import EnergyVAD
+from nemo.audio.vad import EnergyVAD
 
 
 def test_empty_frame_does_not_reset_speech_onset_or_repeat_partial():

@@ -2,7 +2,7 @@
 //! backends, any OS): session.create says platform windows, so the brain
 //! plans ctrl, never cmd (the Windows key). Dry-run: nothing is posted.
 //!
-//! Runs when FREEFALL_PYTHON points at a Python with the brain installed
+//! Runs when NEMO_PYTHON points at a Python with the brain installed
 //! (`make test-clients` sets it); skipped otherwise.
 
 use std::io::{BufRead, BufReader};
@@ -10,10 +10,10 @@ use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant};
 
-use freefall_client_core::fakes;
-use freefall_client_core::protocol::BrainEvent;
-use freefall_client_core::transport::WsTransport;
-use freefall_client_core::{Client, ClientConfig};
+use nemo_client_core::fakes;
+use nemo_client_core::protocol::BrainEvent;
+use nemo_client_core::transport::WsTransport;
+use nemo_client_core::{Client, ClientConfig};
 
 struct Brain(Child);
 
@@ -26,8 +26,8 @@ impl Drop for Brain {
 }
 
 fn brain() -> Option<(Brain, String)> {
-    let Ok(python) = std::env::var("FREEFALL_PYTHON") else {
-        eprintln!("skipped: set FREEFALL_PYTHON to a Python with the brain installed");
+    let Ok(python) = std::env::var("NEMO_PYTHON") else {
+        eprintln!("skipped: set NEMO_PYTHON to a Python with the brain installed");
         return None;
     };
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join("..");
@@ -63,7 +63,7 @@ fn brain() -> Option<(Brain, String)> {
 fn the_brain_plans_ctrl_for_the_windows_client() {
     let Some((_b, url)) = brain() else { return };
     let (backends, h) = fakes::backends(None);
-    let cfg = ClientConfig::new(freefall_windows::CLIENT_NAME);
+    let cfg = ClientConfig::new(nemo_windows::CLIENT_NAME);
     assert_eq!(cfg.platform.as_deref(), Some("windows"));
     let t = WsTransport::connect(&url, Duration::from_secs(5)).unwrap();
     let mut c = Client::new(cfg, t, backends);

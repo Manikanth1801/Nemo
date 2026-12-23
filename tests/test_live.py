@@ -11,18 +11,18 @@ from unittest.mock import AsyncMock, Mock
 import pytest
 from PIL import Image
 
-from freefall.config import Config
-from freefall.elements import ElementStore
-from freefall.live import Resolver, make_backend, match_ax
-from freefall.live.agent import LiveAgent, act_failed, voiced
-from freefall.live.base import LiveEvent, Usage, resample_pcm16
-from freefall.live.fake import FakeLiveBackend
-from freefall.live.gemini import GeminiLiveBackend, usage_from
-from freefall.live.openai import OpenAIRealtimeBackend
-from freefall.live.openai import usage_from as oa_usage
-from freefall.live.qwen import QwenOmniBackend
-from freefall.server.session import Session
-from freefall.types import Frame
+from nemo.config import Config
+from nemo.elements import ElementStore
+from nemo.live import Resolver, make_backend, match_ax
+from nemo.live.agent import LiveAgent, act_failed, voiced
+from nemo.live.base import LiveEvent, Usage, resample_pcm16
+from nemo.live.fake import FakeLiveBackend
+from nemo.live.gemini import GeminiLiveBackend, usage_from
+from nemo.live.openai import OpenAIRealtimeBackend
+from nemo.live.openai import usage_from as oa_usage
+from nemo.live.qwen import QwenOmniBackend
+from nemo.server.session import Session
+from nemo.types import Frame
 
 FIXTURE = [
     dict(role="AXStaticText", value="Fixture", x=907, y=526, w=54, h=20),
@@ -95,7 +95,7 @@ class StubGeminiSession:
 
     async def recv_message(self):
         if not self.msgs:
-            from freefall.providers.base import ProviderError
+            from nemo.providers.base import ProviderError
 
             raise ProviderError("closed")
         return self.msgs.pop(0)
@@ -157,7 +157,7 @@ def test_loopback_base_url_never_goes_through_the_proxy(site, base_url, monkeypa
     # must not be handed to the proxy (the httpx clients and dexter skip it too).
     from python_socks.async_.asyncio import Proxy
 
-    from freefall.providers.openai_realtime import OpenAIRealtime
+    from nemo.providers.openai_realtime import OpenAIRealtime
 
     monkeypatch.setattr("urllib.request.getproxies", lambda: {"socks": "http://127.0.0.1:1080"})
     monkeypatch.setattr("urllib.request.proxy_bypass", lambda host: False)
@@ -182,7 +182,7 @@ def test_loopback_base_url_never_goes_through_the_proxy(site, base_url, monkeypa
 
 def test_openai_session_update_has_tools_and_vad():
     b = OpenAIRealtimeBackend(api_key="k")
-    from freefall.live import TOOLS
+    from nemo.live import TOOLS
 
     s = b.session_update("sys", TOOLS)["session"]
     assert {t["name"] for t in s["tools"]} == {"act", "find", "check", "say", "task", "draw"}
@@ -226,7 +226,7 @@ def test_qwen_dispatches_on_arguments_done():
 
 @pytest.mark.parametrize(("limit", "expected"), [(1, "FFFFF"), (2, "FCFFC"), (3, "FCCFC")])
 def test_openai_crops_keep_a_full_screen_in_context(limit, expected):
-    from freefall.live.agent import LiveAgent
+    from nemo.live.agent import LiveAgent
 
     # F = full screen, C = crop. Two small changes, a new screen, then a small change.
     screen = Image.new("RGB", (320, 160))
@@ -276,7 +276,7 @@ def test_openai_crops_cannot_outlive_their_screen(monkeypatch):
     cm = AsyncMock()
     first, second = AsyncMock(), AsyncMock()
     cm.__aenter__.side_effect = [first, second]
-    monkeypatch.setattr("freefall.live.openai.connect", Mock(return_value=cm))
+    monkeypatch.setattr("nemo.live.openai.connect", Mock(return_value=cm))
 
     async def run():
         backend = OpenAIRealtimeBackend(api_key="k")
@@ -318,7 +318,7 @@ def local_session():
 @pytest.mark.parametrize("in_flight", [False, True])
 def test_live_wakes_on_a_matching_table_but_uses_fresh_coordinates(monkeypatch, in_flight):
     # Make polling too late to pass, without relying on sub-250 ms scheduling.
-    monkeypatch.setattr("freefall.live.resolve.AX_POLL_S", 30)
+    monkeypatch.setattr("nemo.live.resolve.AX_POLL_S", 30)
 
     async def run():
         s, _ = local_session()
@@ -408,9 +408,9 @@ def test_provider_disconnect_releases_live_session_for_restart():
 @pytest.mark.parametrize("text", ["draft notes", "scroll down"])
 @pytest.mark.parametrize("disconnect", [False, True])
 def test_live_close_finishes_cancelled_delegate(monkeypatch, text, disconnect):
-    from freefall.providers.fake import FakeProvider
+    from nemo.providers.fake import FakeProvider
 
-    monkeypatch.setattr("freefall.server.session.get_provider", lambda *_: FakeProvider(script="wait 100\n"))
+    monkeypatch.setattr("nemo.server.session.get_provider", lambda *_: FakeProvider(script="wait 100\n"))
 
     async def run():
         s, _ = local_session()
@@ -448,7 +448,7 @@ def test_live_close_finishes_cancelled_delegate(monkeypatch, text, disconnect):
 
 
 def test_live_ignores_unchanged_and_unrelated_tables(monkeypatch):
-    monkeypatch.setattr("freefall.live.resolve.AX_POLL_S", 30)
+    monkeypatch.setattr("nemo.live.resolve.AX_POLL_S", 30)
 
     async def run():
         store = ElementStore()
@@ -689,7 +689,7 @@ def test_live_discarded_reply_never_runs_or_reaches_the_gate(monkeypatch, comple
     # turn's tool call runs only its own line. The act path scores every
     # command with SafetyGate.assess (check is not on that path), so the spy
     # sits on assess and the tool call runs the real Session.live_act.
-    from freefall.safety.gate import SafetyGate
+    from nemo.safety.gate import SafetyGate
 
     assessed: list[str] = []
     real_assess = SafetyGate.assess
@@ -764,7 +764,7 @@ def test_scripted_models_need_dry_run_or_a_declared_target_app():
 
 
 def test_grounder_follows_the_provider_coordinate_space():
-    from freefall.live.resolve import ProviderGrounder
+    from nemo.live.resolve import ProviderGrounder
 
     class Stub:
         def __init__(self, space, reply):
@@ -819,7 +819,7 @@ def test_act_failed_reads_only_the_trailing_outcome_not_a_quoted_name():
 def test_act_failed_counts_backslashes_before_a_quote():
     # quote() writes a name ending in a backslash as two backslashes and the
     # closing quote: that quote is not escaped, so the name stays one string.
-    from freefall.commands import quote
+    from nemo.commands import quote
 
     for name in ["Send (ok) \\", "Send (ok)\\\\", "\\", '(ok) \\"']:
         line = f"press #3 (denied: risky element button {quote(name)} (not confirmed))"
@@ -973,8 +973,8 @@ def test_live_batch_holds_the_turn_between_lines():
 def live_confirm_session(monkeypatch):
     """A Background session bound to FixtureApp whose gate asks about every
     line, with a fake client that records what it is sent."""
-    from freefall.safety.gate import SafetyGate, Verdict
-    from freefall.server import dispatch
+    from nemo.safety.gate import SafetyGate, Verdict
+    from nemo.server import dispatch
 
     async def risky(self, cmd, frame=None, context="", under="", targets=(), held=()):
         return Verdict("confirm", "risk 0.90 >= 0.6", 0.9)
@@ -1208,7 +1208,7 @@ def test_gemini_backend_resamples_audio_to_16khz():
 
 
 def test_live_agent_cancels_inflight_tool_on_tool_cancel():
-    from freefall.live.agent import LiveAgent
+    from nemo.live.agent import LiveAgent
 
     started = asyncio.Event()
     cancelled = asyncio.Event()

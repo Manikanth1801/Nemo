@@ -1,6 +1,6 @@
 [package]
-name = "freefall-lines"
-description = "Freefall brain command lines in Rust: the line grammar, key names and draw lines, line for line with the Python parser"
+name = "nemo-lines"
+description = "Nemo brain command lines in Rust: the line grammar, key names and draw lines, line for line with the Python parser"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -8,7 +8,7 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
-freefall-pycompat.workspace = true
+nemo-pycompat.workspace = true
 serde_json.workspace = true
 
 [dev-dependencies]

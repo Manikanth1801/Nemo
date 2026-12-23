@@ -11,12 +11,12 @@ from brain_host import as_brain_host
 from test_gate_bypasses import FIELD, run
 from test_hold_bypass_probes import gate, in_order, wire_check
 
-from freefall.commands import parse_line
-from freefall.config import Config
-from freefall.decide.fake import FakeDecider
-from freefall.safety.gate import SafetyGate
-from freefall.server.dispatch import WireGate
-from freefall.server.session import Session
+from nemo.commands import parse_line
+from nemo.config import Config
+from nemo.decide.fake import FakeDecider
+from nemo.safety.gate import SafetyGate
+from nemo.server.dispatch import WireGate
+from nemo.server.session import Session
 
 MUST_CONFIRM = [
     ("macos", "cmd+q"),
